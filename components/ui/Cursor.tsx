@@ -1,31 +1,69 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { prefersReducedMotion } from "@/lib/gsap";
+import React, { useEffect, useRef, useState } from "react";
+import { getGSAP, prefersReducedMotion, supportsPointerMotion } from "@/lib/gsap";
 
 export const Cursor: React.FC = () => {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
   const [cursorText, setCursorText] = useState<string | null>(null);
   const [isPointer, setIsPointer] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isEnabled, setIsEnabled] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const dotRef = useRef<HTMLDivElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const badgeRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      prefersReducedMotion() ||
-      window.matchMedia("(max-width: 767px)").matches ||
-      window.matchMedia("(pointer: coarse)").matches ||
-      "ontouchstart" in window
-    ) {
-      setIsTouchDevice(true);
+    if (prefersReducedMotion() || !supportsPointerMotion(768)) {
       return;
     }
 
-    const updatePosition = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-      setIsVisible(true);
+    setIsEnabled(true);
+    const { gsap } = getGSAP();
 
+    // Direct DOM fast positioning using gsap.quickTo
+    let moveDotX: ((val: number) => void) | undefined;
+    let moveDotY: ((val: number) => void) | undefined;
+    let moveRingX: ((val: number) => void) | undefined;
+    let moveRingY: ((val: number) => void) | undefined;
+    let moveBadgeX: ((val: number) => void) | undefined;
+    let moveBadgeY: ((val: number) => void) | undefined;
+
+    const ctx = gsap.context(() => {
+      if (dotRef.current) {
+        moveDotX = gsap.quickTo(dotRef.current, "x", { duration: 0.08, ease: "power2.out" });
+        moveDotY = gsap.quickTo(dotRef.current, "y", { duration: 0.08, ease: "power2.out" });
+      }
+      if (ringRef.current) {
+        moveRingX = gsap.quickTo(ringRef.current, "x", { duration: 0.22, ease: "power2.out" });
+        moveRingY = gsap.quickTo(ringRef.current, "y", { duration: 0.22, ease: "power2.out" });
+      }
+      if (badgeRef.current) {
+        moveBadgeX = gsap.quickTo(badgeRef.current, "x", { duration: 0.12, ease: "power2.out" });
+        moveBadgeY = gsap.quickTo(badgeRef.current, "y", { duration: 0.12, ease: "power2.out" });
+      }
+    });
+
+    let isVisible = false;
+
+    const updatePosition = (e: MouseEvent) => {
+      const { clientX: x, clientY: y } = e;
+
+      if (!isVisible) {
+        isVisible = true;
+        if (containerRef.current) {
+          containerRef.current.style.opacity = "1";
+        }
+      }
+
+      moveDotX?.(x);
+      moveDotY?.(y);
+      moveRingX?.(x);
+      moveRingY?.(y);
+      moveBadgeX?.(x);
+      moveBadgeY?.(y);
+
+      // Contextual target hover detection (only updates state on meaningful state transitions)
       const target = e.target as HTMLElement | null;
       if (target) {
         const viewElem = target.closest('[data-cursor="view"]');
@@ -33,26 +71,37 @@ export const Cursor: React.FC = () => {
         const openElem = target.closest('[data-cursor="open"]') || target.closest("button");
 
         if (viewElem) {
-          setCursorText("VIEW");
-          setIsPointer(true);
+          setCursorText((prev) => (prev !== "VIEW" ? "VIEW" : prev));
+          setIsPointer((prev) => (!prev ? true : prev));
         } else if (linkElem) {
-          setCursorText(null);
-          setIsPointer(true);
+          setCursorText((prev) => (prev !== null ? null : prev));
+          setIsPointer((prev) => (!prev ? true : prev));
         } else if (openElem) {
-          setCursorText("OPEN");
-          setIsPointer(true);
+          setCursorText((prev) => (prev !== "OPEN" ? "OPEN" : prev));
+          setIsPointer((prev) => (!prev ? true : prev));
         } else {
-          setCursorText(null);
+          setCursorText((prev) => (prev !== null ? null : prev));
           const isClickable = window.getComputedStyle(target).cursor === "pointer";
-          setIsPointer(isClickable);
+          setIsPointer((prev) => (prev !== isClickable ? isClickable : prev));
         }
       }
     };
 
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+    const handleMouseLeave = () => {
+      isVisible = false;
+      if (containerRef.current) {
+        containerRef.current.style.opacity = "0";
+      }
+    };
 
-    window.addEventListener("mousemove", updatePosition);
+    const handleMouseEnter = () => {
+      isVisible = true;
+      if (containerRef.current) {
+        containerRef.current.style.opacity = "1";
+      }
+    };
+
+    window.addEventListener("mousemove", updatePosition, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mouseenter", handleMouseEnter);
 
@@ -60,45 +109,44 @@ export const Cursor: React.FC = () => {
       window.removeEventListener("mousemove", updatePosition);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
+      ctx.revert();
     };
   }, []);
 
-  if (isTouchDevice || !isVisible) return null;
+  if (!isEnabled) return null;
 
   return (
     <div
+      ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+      style={{ opacity: 0 }}
+      className="pointer-events-none fixed inset-0 z-50 overflow-hidden transition-opacity duration-300"
     >
-      {/* Inner Dot / Label Circle */}
+      {/* Contextual Badge (e.g. VIEW / OPEN) */}
       {cursorText ? (
         <div
-          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent text-white font-mono text-[10px] font-bold tracking-widest px-2.5 py-1.5 shadow-xl flex items-center justify-center transition-transform duration-100 ease-out"
-          style={{
-            transform: `translate3d(${position.x}px, ${position.y}px, 0) translate(-50%, -50%) scale(1.1)`,
-          }}
+          ref={badgeRef}
+          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent text-white font-mono text-[10px] font-bold tracking-widest px-2.5 py-1.5 shadow-xl flex items-center justify-center will-change-transform scale-110"
         >
           {cursorText}
         </div>
       ) : (
         <>
+          {/* Cyan Leading Center Dot */}
           <div
-            className="fixed top-0 left-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-cyan transition-transform duration-75 ease-out"
-            style={{
-              transform: `translate3d(${position.x}px, ${position.y}px, 0) translate(-50%, -50%) scale(${
-                isPointer ? 1.4 : 1
-              })`,
-            }}
+            ref={dotRef}
+            className={`fixed top-0 left-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-cyan transition-transform duration-75 ease-out will-change-transform ${
+              isPointer ? "scale-[1.4]" : "scale-100"
+            }`}
           />
+          {/* Subtle Trailing Border Ring */}
           <div
-            className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-all duration-300 ease-out ${
+            ref={ringRef}
+            className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-all duration-300 ease-out will-change-transform ${
               isPointer
                 ? "h-10 w-10 border-accent/60 bg-accent/10"
                 : "h-7 w-7 border-white/20"
             }`}
-            style={{
-              transform: `translate3d(${position.x}px, ${position.y}px, 0) translate(-50%, -50%)`,
-            }}
           />
         </>
       )}

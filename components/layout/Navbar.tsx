@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { socialLinks } from "@/content/socials";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { getGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 const navItems = [
   { label: "ABOUT", href: "#about" },
@@ -14,45 +15,76 @@ const navItems = [
   { label: "CONTACT", href: "#contact" },
 ];
 
+const sectionIds = navItems.map((item) => item.href.substring(1)).reverse();
+
 export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const headerRef = useRef<HTMLElement | null>(null);
 
+  // Subtle one-time entrance animation
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+    if (prefersReducedMotion() || !headerRef.current) return;
+    const { gsap } = getGSAP();
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        headerRef.current,
+        { opacity: 0, y: -8 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }
+      );
+    }, headerRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Optimized rAF-scheduled scroll detection
+  useEffect(() => {
+    let ticking = false;
+    let rafId: number | null = null;
+
+    const updateScroll = () => {
+      const isScrolled = window.scrollY > 50;
+      setScrolled(isScrolled);
 
       // Active section detection
-      const sections = navItems.map((item) => item.href.substring(1));
-      let foundActiveSection = false;
-      for (const sectionId of sections.reverse()) {
+      let foundActiveSection = "";
+      for (const sectionId of sectionIds) {
         const el = document.getElementById(sectionId);
         if (el) {
           const rect = el.getBoundingClientRect();
           if (rect.top <= 200) {
-            setActiveSection(sectionId);
-            foundActiveSection = true;
+            foundActiveSection = sectionId;
             break;
           }
         }
       }
 
-      if (!foundActiveSection) {
-        setActiveSection("");
+      setActiveSection(foundActiveSection);
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        rafId = window.requestAnimationFrame(updateScroll);
+        ticking = true;
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    updateScroll();
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
 
   return (
     <header
+      ref={headerRef}
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled
           ? "bg-background/85 backdrop-blur-md border-b border-white/10 shadow-2xl py-4"

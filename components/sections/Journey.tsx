@@ -50,44 +50,35 @@ export const Journey: React.FC = () => {
         );
       }
 
-      // ScrollTrigger for each milestone node (active highlight without hiding content)
+      // ScrollTrigger for each milestone node: reveal once smoothly, toggle active class without jumpy restarts
       const nodes = containerRef.current?.querySelectorAll("[data-journey-node]");
       nodes?.forEach((node) => {
-        const nodeTween = gsap.fromTo(
+        // One-time smooth entrance reveal
+        gsap.fromTo(
           node,
-          { opacity: 0.4, y: 14 },
+          { opacity: 0.35, y: 14 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.55,
+            duration: 0.6,
             ease: "power3.out",
-            paused: true,
-            immediateRender: false,
-          }
-        );
-        const supportTween = gsap.fromTo(
-          node.querySelectorAll("[data-journey-support]"),
-          { opacity: 0.65, y: 8 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.45,
-            stagger: 0.05,
-            ease: "power3.out",
-            paused: true,
-            immediateRender: false,
+            scrollTrigger: {
+              trigger: node,
+              start: "top 80%",
+              once: true,
+              toggleActions: "play none none none",
+            },
           }
         );
 
+        // Highlight active state without resetting/restarting transforms
         ScrollTrigger.create({
           trigger: node,
           start: "top 75%",
           end: "bottom 25%",
-          onEnter: () => {
-            node.classList.add("journey-active");
-            nodeTween.restart();
-            supportTween.restart();
-          },
+          onEnter: () => node.classList.add("journey-active"),
+          onLeave: () => node.classList.remove("journey-active"),
+          onEnterBack: () => node.classList.add("journey-active"),
           onLeaveBack: () => node.classList.remove("journey-active"),
         });
       });

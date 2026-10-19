@@ -45,61 +45,61 @@ export const Hero: React.FC = () => {
       }
 
       tl.fromTo(
-        "[data-hero-label]",
-        { opacity: 0, y: -8 },
-        { opacity: 1, y: 0, duration: 0.5 },
-        0.2
+        "[data-hero-brand]",
+        { opacity: 0, y: -6 },
+        { opacity: 1, y: 0, duration: 0.45 },
+        0.15
       );
 
       tl.fromTo(
-        "[data-hero-brand]",
-        { opacity: 0, x: -12 },
-        { opacity: 1, x: 0, duration: 0.5 },
-        0.35
+        "[data-hero-label]",
+        { opacity: 0, y: -6 },
+        { opacity: 1, y: 0, duration: 0.45 },
+        0.22
       );
 
       tl.fromTo(
         "[data-hero-heading-word]",
-        { opacity: 0, y: 25 },
-        { opacity: 1, y: 0, duration: 0.65, stagger: 0.15, ease: "power4.out" },
-        0.5
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: "power3.out" },
+        0.32
       );
 
       tl.fromTo(
         "[data-hero-text]",
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.5 },
-        1
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.45, stagger: 0.06 },
+        0.62
       );
 
       if (profileFrameRef.current) {
         tl.fromTo(
           profileFrameRef.current,
-          { clipPath: "inset(100% 0% 0% 0%)", opacity: 0, scale: 1.05 },
-          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, scale: 1, duration: 0.75, ease: "power3.out" },
-          1.2
+          { clipPath: "inset(100% 0% 0% 0%)", opacity: 0, scale: 1.03 },
+          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" },
+          0.7
         );
       }
 
       tl.fromTo(
         "[data-hero-float]",
         { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.4, stagger: 0.08 },
-        1.35
+        { opacity: 1, y: 0, duration: 0.35, stagger: 0.06 },
+        0.88
       );
 
       tl.fromTo(
         "[data-hero-cta]",
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 },
-        1.5
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.45, stagger: 0.06 },
+        0.95
       );
 
       tl.fromTo(
         "[data-hero-social]",
-        { opacity: 0, y: 10 },
-        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
-        1.7
+        { opacity: 0, y: 8 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        1.12
       );
 
       if (supportsPointerMotion(1024) && parallaxLayerRef.current) {

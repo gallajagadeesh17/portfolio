@@ -29,7 +29,7 @@ export const Intro: React.FC<IntroProps> = ({ onComplete }) => {
         }
         return prev + 1;
       });
-    }, 280);
+    }, 200);
 
     return () => clearInterval(timer);
   }, [onComplete]);

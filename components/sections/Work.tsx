@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { ProjectBrowser } from "@/components/ui/ProjectBrowser";
+import { projectsData } from "@/content/projects";
 import { getGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 export const Work: React.FC = () => {
@@ -42,7 +43,7 @@ export const Work: React.FC = () => {
             03 / SELECTED WORK
           </span>
           <span className="text-slate-400 font-mono tracking-widest uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10">
-            05 SYSTEMS · AI / AUTOMATION / ML
+            {String(projectsData.length).padStart(2, "0")} SYSTEMS · AI / AUTOMATION / ML
           </span>
         </div>
 

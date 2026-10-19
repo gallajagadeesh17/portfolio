@@ -1,404 +1,257 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { projectsData, Project } from "@/content/projects";
 import { ProjectModal } from "@/components/ui/ProjectModal";
-import { getGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { ArrowUpRight, Github, CheckCircle2, ChevronRight, ChevronLeft, ArrowRight } from "lucide-react";
+import {
+  ExternalLink,
+  Github,
+  CheckCircle2,
+  ArrowUpRight,
+  Sparkles,
+} from "lucide-react";
 
 export const ProjectBrowser: React.FC = () => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [selectedModalProject, setSelectedModalProject] = useState<Project | null>(null);
-  const [isArtworkHovered, setIsArtworkHovered] = useState(false);
+  const [selectedModalProject, setSelectedModalProject] =
+    useState<Project | null>(null);
 
-  const activeImageRef = useRef<HTMLDivElement | null>(null);
-  const counterRef = useRef<HTMLDivElement | null>(null);
-  const textContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const activeProject = projectsData[activeIndex];
-
-  // Project Switching Mechanical Transition
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const { gsap } = getGSAP();
-
-    // 1. Image mechanical switch: Old scale 1 -> 0.97 & opacity 1 -> 0; New scale 1.03 -> 1.0 & opacity 0 -> 1
-    if (activeImageRef.current) {
-      gsap.fromTo(
-        activeImageRef.current,
-        { scale: 1.03, opacity: 0, x: -8 },
-        { scale: 1.0, opacity: 1, x: 0, duration: 0.65, ease: "power3.out" }
-      );
-    }
-
-    // 2. Vertical sliding odometer counter (01 / 05)
-    if (counterRef.current) {
-      gsap.fromTo(
-        counterRef.current,
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" }
-      );
-    }
-
-    // 3. Staggered text reveal (y: 10px -> 0)
-    if (textContainerRef.current) {
-      const items = textContainerRef.current.querySelectorAll("[data-stage-reveal]");
-      if (items.length) {
-        gsap.fromTo(
-          items,
-          { y: 10, opacity: 0.3 },
-          { y: 0, opacity: 1, duration: 0.45, stagger: 0.06, ease: "power2.out" }
-        );
-      }
-    }
-  }, [activeIndex]);
-
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % projectsData.length);
-  };
-
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + projectsData.length) % projectsData.length);
-  };
+  // The primary flagship project (Saarthi-AI)
+  const featuredProject = projectsData[0];
+  // The remaining 4 engineering projects
+  const secondaryProjects = projectsData.slice(1);
 
   return (
-    <div className="w-full">
-      {/* Desktop System Vault Layout (~28% Left Manifest / ~70% Right Stage) */}
-      <div className="hidden lg:grid grid-cols-12 gap-10 items-stretch border-y border-white/10 py-12">
-        {/* Left Side: ~28% Project Manifest */}
-        <div className="col-span-4 flex flex-col justify-between pr-6 border-r border-white/10">
-          <div>
-            {/* Header Counter & Archive Label */}
-            <div className="flex items-center justify-between font-mono text-xs text-primary-muted mb-8 pb-4 border-b border-white/10">
-              <span className="tracking-widest uppercase text-[11px] text-slate-400">SYSTEM ARCHIVE</span>
-              <div ref={counterRef} className="text-accent font-bold text-sm">
-                0{activeIndex + 1} / 0{projectsData.length}
-              </div>
-            </div>
+    <div className="w-full space-y-12 sm:space-y-16">
+      {/* 1. Flagship Featured Project Card */}
+      {featuredProject && (
+        <div className="relative rounded-3xl bg-surface/90 border border-white/10 hover:border-accent/40 p-6 sm:p-8 lg:p-10 backdrop-blur-md transition-all duration-300 hover:shadow-2xl hover:shadow-accent/5 group">
+          {/* Subtle Ambient Hover Glow */}
+          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-accent/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-            {/* Vertical Project Manifest (All 5 Projects) */}
-            <div className="flex flex-col gap-4">
-              {projectsData.map((project, idx) => {
-                const isActive = activeIndex === idx;
-                return (
-                  <div
-                    key={project.id}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`group w-full text-left p-3.5 rounded-xl transition-all duration-300 cursor-pointer border ${
-                      isActive
-                        ? "bg-white/[0.04] border-accent/70 opacity-100 shadow-lg shadow-accent/10"
-                        : "bg-transparent border-transparent opacity-45 hover:opacity-90 hover:bg-white/[0.02]"
-                    }`}
-                    data-cursor="open"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3 font-mono text-xs mb-1">
-                        <span className={`font-bold ${isActive ? "text-accent" : "text-slate-400"}`}>
-                          0{project.number}
-                        </span>
-                        {isActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse shadow-[0_0_8px_#8B5CF6]" />
-                        )}
-                        <span className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">
-                          {project.category}
-                        </span>
-                      </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Column: Information, Highlights, Stack & Actions */}
+            <div className="lg:col-span-6 flex flex-col justify-between order-2 lg:order-1">
+              <div>
+                {/* Meta Header */}
+                <div className="flex flex-wrap items-center gap-3 mb-4 font-mono text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/15 border border-accent/30 text-accent font-bold uppercase tracking-wider text-[11px]">
+                    <Sparkles className="w-3 h-3 text-accent" />
+                    FEATURED SYSTEM · {featuredProject.number}
+                  </span>
+                  <span className="text-white/20">•</span>
+                  <span className="text-slate-400 uppercase tracking-widest font-mono text-[11px]">
+                    {featuredProject.category}
+                  </span>
+                </div>
 
-                      <ArrowRight
-                        className={`w-3.5 h-3.5 transition-all ${
-                          isActive
-                            ? "text-accent opacity-100 translate-x-0"
-                            : "opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 text-slate-400"
-                        }`}
-                      />
+                {/* Title & Subtitle */}
+                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary tracking-tight mb-2 group-hover:text-white transition-colors">
+                  {featuredProject.title}
+                </h3>
+                <p className="font-mono text-xs sm:text-sm text-accent mb-4">
+                  {featuredProject.subtitle}
+                </p>
+
+                {/* Summary */}
+                <p className="text-sm sm:text-base text-primary-muted leading-relaxed mb-6">
+                  {featuredProject.shortDescription}
+                </p>
+
+                {/* Key Architectural Highlights */}
+                <div className="space-y-2.5 mb-8">
+                  {featuredProject.keyPoints.slice(0, 3).map((pt, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                      <span className="leading-snug">{pt}</span>
                     </div>
+                  ))}
+                </div>
+              </div>
 
-                    <h3 className="text-base font-bold text-primary group-hover:translate-x-1 transition-transform truncate">
-                      {project.title}
-                    </h3>
-                  </div>
-                );
-              })}
+              {/* Technologies & Action Links */}
+              <div className="space-y-6 pt-6 border-t border-white/10">
+                <div className="flex flex-wrap gap-2">
+                  {featuredProject.technologies.map((tech, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-300"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                  <button
+                    onClick={() => setSelectedModalProject(featuredProject)}
+                    className="px-6 py-3 rounded-xl bg-accent hover:bg-accent/90 text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-2 shadow-lg shadow-accent/20"
+                  >
+                    EXPLORE CASE DETAILS <ArrowUpRight className="w-4 h-4" />
+                  </button>
+
+                  {featuredProject.liveUrl && (
+                    <a
+                      href={featuredProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-white/30 text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-2"
+                    >
+                      LIVE DEMO <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+
+                  {featuredProject.githubUrl && (
+                    <a
+                      href={featuredProject.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="View on GitHub"
+                      className="p-3 rounded-xl bg-transparent border border-white/15 hover:border-white/30 text-primary hover:text-white transition-colors"
+                    >
+                      <Github className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* Bottom Browsing Controls */}
-          <div className="pt-8 border-t border-white/10 flex items-center justify-between font-mono text-xs text-primary-muted">
-            <span className="flex items-center gap-2 text-[11px] uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-accent animate-ping" />
-              SYSTEM 0{activeIndex + 1} ACTIVE
-            </span>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handlePrev}
-                aria-label="Previous project"
-                className="p-2 rounded-lg border border-white/10 hover:border-white/30 text-primary transition-colors"
-                data-cursor="open"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={handleNext}
-                aria-label="Next project"
-                className="p-2 rounded-lg border border-white/10 hover:border-white/30 text-primary transition-colors"
-                data-cursor="open"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Side: ~70% Artwork Stage */}
-        <div ref={textContainerRef} className="col-span-8 flex flex-col justify-between pl-4">
-          <div>
-            {/* Artwork Stage Frame with L-Shaped Blueprint Corner Brackets & Abstract Background */}
+            {/* Right Column: Interactive Visual Frame */}
             <div
-              ref={activeImageRef}
-              onMouseEnter={() => setIsArtworkHovered(true)}
-              onMouseLeave={() => setIsArtworkHovered(false)}
-              onClick={() => setSelectedModalProject(activeProject)}
-              className="relative w-full h-[420px] xl:h-[480px] rounded-2xl overflow-hidden bg-black border border-white/10 mb-6 group cursor-pointer flex items-center justify-center transition-all duration-300"
-              data-cursor="view"
+              onClick={() => setSelectedModalProject(featuredProject)}
+              className="lg:col-span-6 relative w-full h-64 sm:h-80 lg:h-96 rounded-2xl overflow-hidden bg-black/60 border border-white/10 cursor-pointer group/frame flex items-center justify-center order-1 lg:order-2"
             >
-              {/* Soft Violet Background Radial Glow */}
-              <div className="absolute inset-0 bg-accent-glow blur-[120px] opacity-25 pointer-events-none" />
-
-              {/* Project-Specific Abstract Low-Opacity Background SVG Topology Patterns */}
-              <svg
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 w-full h-full stroke-white/10 fill-none opacity-20"
-              >
-                {activeIndex === 0 && (
-                  /* Saarthi-AI: Interconnected node network */
-                  <>
-                    <line x1="10%" y1="20%" x2="40%" y2="70%" strokeWidth="1" strokeDasharray="3,3" />
-                    <line x1="40%" y1="70%" x2="80%" y2="30%" strokeWidth="1" strokeDasharray="3,3" />
-                    <circle cx="10%" cy="20%" r="3" className="fill-accent/40" />
-                    <circle cx="40%" cy="70%" r="3" className="fill-accent/40" />
-                    <circle cx="80%" cy="30%" r="3" className="fill-accent/40" />
-                  </>
-                )}
-                {activeIndex === 1 && (
-                  /* LinkedIn Automation AI: Horizontal workflow lines */
-                  <>
-                    <path d="M 0 100 Q 300 200 600 100 T 1200 100" strokeWidth="1" strokeDasharray="4,4" />
-                    <path d="M 0 300 Q 300 200 600 300 T 1200 300" strokeWidth="1" strokeDasharray="4,4" />
-                  </>
-                )}
-                {activeIndex === 2 && (
-                  /* Project Archaeologist: Dense node topology grid */
-                  <>
-                    <line x1="20%" y1="10%" x2="20%" y2="90%" strokeWidth="1" strokeDasharray="2,4" />
-                    <line x1="60%" y1="10%" x2="60%" y2="90%" strokeWidth="1" strokeDasharray="2,4" />
-                    <line x1="10%" y1="50%" x2="90%" y2="50%" strokeWidth="1" strokeDasharray="2,4" />
-                  </>
-                )}
-                {activeIndex === 3 && (
-                  /* LinkedIn Job Finder: Directional funnel lines */
-                  <>
-                    <line x1="5%" y1="10%" x2="45%" y2="50%" strokeWidth="1" />
-                    <line x1="95%" y1="10%" x2="55%" y2="50%" strokeWidth="1" />
-                    <line x1="50%" y1="50%" x2="50%" y2="90%" strokeWidth="1" />
-                  </>
-                )}
-                {activeIndex === 4 && (
-                  /* AI Spam Detection: Scatter cluster pattern */
-                  <>
-                    <circle cx="35%" cy="40%" r="2" className="fill-white/30" />
-                    <circle cx="38%" cy="45%" r="2" className="fill-white/30" />
-                    <circle cx="65%" cy="60%" r="2" className="fill-accent/50" />
-                    <circle cx="70%" cy="65%" r="2" className="fill-accent/50" />
-                    <line x1="20%" y1="80%" x2="80%" y2="20%" strokeWidth="1" strokeDasharray="4,4" />
-                  </>
-                )}
-              </svg>
-
-              {/* Monospace Decorative Micro-Labels */}
-              <div className="absolute top-3 left-4 font-mono text-[10px] text-slate-500 tracking-widest uppercase pointer-events-none">
-                SYSTEM / 0{activeProject.number}
-              </div>
-              <div className="absolute top-3 right-4 font-mono text-[10px] text-slate-500 tracking-widest uppercase pointer-events-none">
-                {activeProject.category}
-              </div>
-              <div className="absolute bottom-3 left-4 font-mono text-[10px] text-slate-500 tracking-widest uppercase pointer-events-none">
-                PROJECT ARCHIVE
-              </div>
-              <div className="absolute bottom-3 right-4 font-mono text-[10px] text-accent tracking-widest uppercase pointer-events-none flex items-center gap-1">
-                <span>VIEW ↗</span>
-              </div>
-
-              {/* L-Shaped Blueprint Corner Brackets */}
-              <div
-                className={`absolute top-2 left-2 w-3.5 h-3.5 border-l-2 border-t-2 border-accent/60 transition-transform duration-300 ${
-                  isArtworkHovered ? "scale-90" : "scale-100"
-                }`}
-              />
-              <div
-                className={`absolute top-2 right-2 w-3.5 h-3.5 border-r-2 border-t-2 border-accent/60 transition-transform duration-300 ${
-                  isArtworkHovered ? "scale-90" : "scale-100"
-                }`}
-              />
-              <div
-                className={`absolute bottom-2 left-2 w-3.5 h-3.5 border-l-2 border-b-2 border-accent/60 transition-transform duration-300 ${
-                  isArtworkHovered ? "scale-90" : "scale-100"
-                }`}
-              />
-              <div
-                className={`absolute bottom-2 right-2 w-3.5 h-3.5 border-r-2 border-b-2 border-accent/60 transition-transform duration-300 ${
-                  isArtworkHovered ? "scale-90" : "scale-100"
-                }`}
-              />
-
-              {/* Uncropped Project Artwork Image (object-fit: contain) */}
+              <div className="absolute inset-0 bg-accent-glow blur-[100px] opacity-20 pointer-events-none" />
               <Image
-                src={activeProject.image}
-                alt={activeProject.title}
+                src={featuredProject.image}
+                alt={featuredProject.title}
                 fill
                 priority
-                className={`object-contain p-6 transition-transform duration-500 ${
-                  isArtworkHovered ? "scale-[1.015]" : "scale-100"
-                }`}
+                className="object-contain p-4 sm:p-6 transition-transform duration-500 group-hover/frame:scale-[1.03]"
               />
+              <div className="absolute top-4 right-4 font-mono text-[11px] text-accent px-2.5 py-1 rounded-md bg-background/80 border border-white/10 backdrop-blur-md opacity-0 group-hover/frame:opacity-100 transition-opacity">
+                VIEW ARCHIVE ↗
+              </div>
             </div>
-
-            {/* Title & Category Metadata */}
-            <div data-stage-reveal className="flex items-center gap-3 mb-2 font-mono text-xs text-accent opacity-100">
-              <span>// {activeProject.category}</span>
-              <span>•</span>
-              <span className="text-primary-muted">{activeProject.subtitle}</span>
-            </div>
-
-            <h3 data-stage-reveal className="text-3xl font-extrabold text-primary mb-3 opacity-100">
-              {activeProject.title}
-            </h3>
-
-            <p data-stage-reveal className="text-sm text-primary-muted mb-5 leading-relaxed opacity-100">
-              {activeProject.shortDescription}
-            </p>
-
-            {/* Key Points */}
-            <div data-stage-reveal className="space-y-2 mb-6 opacity-100">
-              {activeProject.keyPoints.slice(0, 3).map((pt, idx) => (
-                <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-300">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
-                  <span>{pt}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Tech Tags */}
-            <div data-stage-reveal className="flex flex-wrap gap-2 mb-6 opacity-100">
-              {activeProject.technologies.map((tech, tIdx) => (
-                <span key={tIdx} className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-xs font-mono text-slate-300">
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Action CTA Row */}
-          <div data-stage-reveal className="flex items-center gap-4 pt-4 border-t border-white/10 opacity-100">
-            <button
-              onClick={() => setSelectedModalProject(activeProject)}
-              className="px-6 py-3 rounded-xl bg-accent hover:bg-accent/90 text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-2"
-              data-cursor="open"
-            >
-              EXPLORE CASE DETAILS <ArrowUpRight className="w-4 h-4" />
-            </button>
-
-            {activeProject.githubUrl && (
-              <a
-                href={activeProject.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View on GitHub"
-                className="p-3 rounded-xl bg-transparent border border-white/15 hover:border-white/30 text-primary transition-colors"
-                data-cursor="open"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-            )}
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Mobile Stacked Archive Layout (0 Pinning, 100% Visible) */}
-      <div className="lg:hidden flex flex-col gap-12">
-        {/* Navigation Bar for Mobile */}
-        <div className="flex items-center justify-between font-mono text-xs py-3 border-b border-white/10 text-primary-muted">
-          <span className="text-accent font-bold">0{activeIndex + 1} / 0{projectsData.length}</span>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handlePrev}
-              className="px-3 py-1.5 rounded-lg border border-white/10 text-primary flex items-center gap-1"
-            >
-              ← PREV
-            </button>
-            <button
-              onClick={handleNext}
-              className="px-3 py-1.5 rounded-lg border border-accent bg-accent/15 text-accent font-bold flex items-center gap-1"
-            >
-              NEXT PROJECT →
-            </button>
-          </div>
+      {/* 2. Grid of Secondary Engineering Systems (2x2 Grid) */}
+      <div>
+        <div className="flex items-center justify-between mb-6 pb-3 border-b border-white/10">
+          <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-400">
+            ENGINEERING ARCHIVE / SYSTEMS 02 – 05
+          </h3>
+          <span className="font-mono text-xs text-accent">
+            {secondaryProjects.length} ADDITIONAL SYSTEMS
+          </span>
         </div>
 
-        {/* Mobile Single Active Project Card */}
-        <div className="flex flex-col gap-6">
-          <div
-            onClick={() => setSelectedModalProject(activeProject)}
-            className="relative w-full h-64 rounded-xl overflow-hidden bg-black border border-white/10 flex items-center justify-center"
-          >
-            <Image
-              src={activeProject.image}
-              alt={activeProject.title}
-              fill
-              className="object-contain p-3"
-            />
-            <div className="absolute top-3 left-3 font-mono text-[10px] text-slate-400">
-              SYSTEM / 0{activeProject.number}
-            </div>
-            <div className="absolute bottom-3 right-3 font-mono text-[10px] text-accent">
-              VIEW ↗
-            </div>
-          </div>
-
-          <div>
-            <div className="font-mono text-xs text-accent mb-1">
-              // {activeProject.category}
-            </div>
-            <h3 className="text-2xl font-bold text-primary mb-2">{activeProject.title}</h3>
-            <p className="text-xs text-primary-muted leading-relaxed mb-4">
-              {activeProject.shortDescription}
-            </p>
-
-            <div className="space-y-2 mb-6">
-              {activeProject.keyPoints.map((pt, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-xs text-slate-300">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
-                  <span>{pt}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-1.5 mb-6">
-              {activeProject.technologies.map((t, idx) => (
-                <span key={idx} className="px-2.5 py-1 rounded bg-white/5 text-[11px] font-mono text-slate-400">
-                  {t}
-                </span>
-              ))}
-            </div>
-
-            <button
-              onClick={() => setSelectedModalProject(activeProject)}
-              className="w-full py-3.5 rounded-xl bg-accent text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          {secondaryProjects.map((project) => (
+            <div
+              key={project.id}
+              className="group relative rounded-2xl bg-surface/80 border border-white/10 hover:border-accent/40 p-6 sm:p-7 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-accent/5 hover:-translate-y-1 flex flex-col justify-between"
             >
-              EXPLORE CASE DETAILS <ArrowUpRight className="w-4 h-4" />
-            </button>
-          </div>
+              {/* Card Ambient Glow on Hover */}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-accent/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+              <div>
+                {/* Project Image Preview Frame */}
+                <div
+                  onClick={() => setSelectedModalProject(project)}
+                  className="relative w-full h-48 sm:h-56 rounded-xl overflow-hidden bg-black/60 border border-white/10 mb-5 cursor-pointer group/img flex items-center justify-center"
+                >
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    className="object-contain p-3 transition-transform duration-500 group-hover/img:scale-[1.03]"
+                  />
+                  <div className="absolute top-3 left-3 font-mono text-[10px] text-slate-400 px-2 py-0.5 rounded bg-background/80 border border-white/10 backdrop-blur-sm">
+                    SYSTEM {project.number}
+                  </div>
+                  <div className="absolute bottom-3 right-3 font-mono text-[10px] text-accent px-2 py-0.5 rounded bg-background/80 border border-white/10 backdrop-blur-sm opacity-0 group-hover/img:opacity-100 transition-opacity">
+                    EXPAND ↗
+                  </div>
+                </div>
+
+                {/* Meta & Title */}
+                <div className="flex items-center justify-between gap-2 mb-2 font-mono text-xs">
+                  <span className="text-accent uppercase tracking-wider text-[11px]">
+                    // {project.category}
+                  </span>
+                  <span className="text-slate-500 text-[10px]">
+                    SYS {project.number}
+                  </span>
+                </div>
+
+                <h4 className="text-xl font-bold text-primary mb-1 group-hover:text-white transition-colors">
+                  {project.title}
+                </h4>
+
+                <p className="font-mono text-xs text-primary-muted mb-3">
+                  {project.subtitle}
+                </p>
+
+                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
+                  {project.shortDescription}
+                </p>
+              </div>
+
+              {/* Technologies & Links */}
+              <div>
+                <div className="flex flex-wrap gap-1.5 mb-6">
+                  {project.technologies.map((tech, idx) => (
+                    <span
+                      key={idx}
+                      className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-xs font-mono text-slate-300"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                  <button
+                    onClick={() => setSelectedModalProject(project)}
+                    className="font-mono text-xs font-bold text-accent hover:text-purple-300 transition-colors inline-flex items-center gap-1.5"
+                  >
+                    CASE DETAILS <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white font-mono text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                      >
+                        LIVE <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="View on GitHub"
+                        className="p-2 rounded-lg border border-white/15 hover:border-white/30 text-primary hover:text-white transition-colors"
+                      >
+                        <Github className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

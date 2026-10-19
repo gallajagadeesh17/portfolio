@@ -71,10 +71,10 @@ export const Experience: React.FC = () => {
       if (bullets?.length) {
         gsap.fromTo(
           bullets,
-          { opacity: 0.3, x: -10 },
+          { opacity: 0.3, y: 10 },
           {
             opacity: 1,
-            x: 0,
+            y: 0,
             duration: 0.5,
             stagger: 0.05,
             ease: "power2.out",

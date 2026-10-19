@@ -1,153 +1,141 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { getGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { Sparkles, Code2, LineChart, Database } from "lucide-react";
 
-interface TechGroup {
-  id: number;
+interface SkillCategory {
+  id: string;
   number: string;
-  category: string;
-  flow: string[];
-  items: string[];
+  title: string;
+  tagline: string;
+  description: string;
+  icon: React.ElementType;
+  skills: string[];
 }
 
-const ecosystem: TechGroup[] = [
+const skillCategories: SkillCategory[] = [
   {
-    id: 0,
+    id: "ai-generative-ai",
     number: "01",
-    category: "LLM WORKFLOWS",
-    flow: ["MODEL", "PROMPT", "AGENT", "NLP"],
-    items: ["Google Gemini", "AI Agents", "Prompt Engineering", "NLP"],
+    title: "AI & Generative AI",
+    tagline: "LLM Reasoning & Agent Architecture",
+    description:
+      "Building AI applications and multi-step agent workflows with prompt engineering and natural language processing.",
+    icon: Sparkles,
+    skills: [
+      "Google Gemini",
+      "Generative AI",
+      "AI Agents",
+      "Prompt Engineering",
+      "NLP",
+    ],
   },
   {
-    id: 1,
+    id: "programming-web-dev",
     number: "02",
-    category: "AUTOMATION & PIPELINES",
-    flow: ["n8n", "APIs", "DATA", "WORKFLOW"],
-    items: ["n8n", "REST APIs", "Bright Data API", "Google Sheets API", "Gmail API", "LinkedIn API", "GitHub API"],
+    title: "Programming & Web Development",
+    tagline: "Core Software & Web Engineering",
+    description:
+      "Writing clean backend services, robust APIs, and modern responsive web interfaces across full-stack projects.",
+    icon: Code2,
+    skills: [
+      "Python",
+      "C",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Flask",
+      "Next.js",
+      "TypeScript",
+      "FastAPI",
+    ],
   },
   {
-    id: 2,
+    id: "machine-learning",
     number: "03",
-    category: "PYTHON & AI APPS",
-    flow: ["Python", "Flask", "Pandas", "NumPy", "ML"],
-    items: ["Python", "Flask", "Pandas", "NumPy", "Scikit-learn"],
+    title: "Machine Learning",
+    tagline: "Data Processing & Classification",
+    description:
+      "Preprocessing datasets, feature extraction, and implementing classical machine learning models for classification tasks.",
+    icon: LineChart,
+    skills: [
+      "Scikit-learn",
+      "Pandas",
+      "NumPy",
+      "TF-IDF",
+      "Multinomial Naive Bayes",
+    ],
   },
   {
-    id: 3,
+    id: "databases-dev-tools",
     number: "04",
-    category: "DATABASES & TOOLS",
-    flow: ["SQL", "MySQL", "SQLite", "Git", "GitHub", "Colab"],
-    items: ["SQL", "MySQL", "SQLite", "Git", "GitHub", "Google Colab"],
+    title: "Databases & Developer Tools",
+    tagline: "Data Persistence & Development Environment",
+    description:
+      "Managing relational data stores, cloud backends, version control, and collaborative prototyping environments.",
+    icon: Database,
+    skills: [
+      "SQL",
+      "MySQL",
+      "SQLite",
+      "PostgreSQL",
+      "Supabase",
+      "Git",
+      "GitHub",
+      "Google Colab",
+    ],
   },
 ];
 
 export const Skills: React.FC = () => {
-  const [hoveredModule, setHoveredModule] = useState<number | null>(null);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
-
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const svgLinesRef = useRef<SVGSVGElement | null>(null);
 
-  // Desktop Mouse Parallax (2-4px offset for nodes, 1px for core)
-  useEffect(() => {
-    if (
-      prefersReducedMotion() ||
-      typeof window === "undefined" ||
-      window.matchMedia("(pointer: coarse)").matches
-    ) {
-      return;
-    }
+  const totalSkillsCount = skillCategories.reduce(
+    (acc, cat) => acc + cat.skills.length,
+    0
+  );
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-
-      const moveX = ((e.clientX - centerX) / (rect.width / 2)) * 3.5; // max 3.5px
-      const moveY = ((e.clientY - centerY) / (rect.height / 2)) * 3.5; // max 3.5px
-
-      setMouseOffset({ x: moveX, y: moveY });
-    };
-
-    const node = containerRef.current;
-    node?.addEventListener("mousemove", handleMouseMove);
-    return () => node?.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
-  // 7-Phase Staggered Entrance Sequence (0.0s -> 1.3s)
   useEffect(() => {
     if (prefersReducedMotion() || !containerRef.current) return;
     const { gsap } = getGSAP();
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 75%",
-          once: true,
-          toggleActions: "play none none none",
-        },
-      });
-
-      // Phase 1 (0.0s): Heading & signal line
-      tl.fromTo(
-        "[data-skills-signal]",
+      // 1. Horizontal accent line entrance
+      gsap.fromTo(
+        "[data-skills-divider]",
         { scaleX: 0 },
-        { scaleX: 1, transformOrigin: "left center", duration: 0.8, ease: "power2.inOut" },
-        0.0
+        {
+          scaleX: 1,
+          transformOrigin: "left center",
+          duration: 0.8,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top 78%",
+            once: true,
+            toggleActions: "play none none none",
+          },
+        }
       );
 
-      // Phase 2 (0.2s): Technical background grid
-      tl.fromTo(
-        "[data-sys-grid]",
-        { opacity: 0 },
-        { opacity: 0.2, duration: 0.6 },
-        0.2
-      );
-
-      // Phase 3 (0.35s): Central AI Core appears
-      tl.fromTo(
-        "[data-center-orb]",
-        { scale: 0.8, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.5)" },
-        0.35
-      );
-
-      // Phase 4 (0.55s): Orbital rings draw
-      tl.fromTo(
-        "[data-orbital-ring]",
-        { opacity: 0, scale: 0.7 },
-        { opacity: 0.5, scale: 1, duration: 0.6, ease: "power2.out" },
-        0.55
-      );
-
-      // Phase 5 (0.7s): Topology network lines draw
-      if (svgLinesRef.current) {
-        const lines = svgLinesRef.current.querySelectorAll("[data-topology-path]");
-        tl.fromTo(
-          lines,
-          { strokeDasharray: 400, strokeDashoffset: 400, opacity: 0 },
-          { strokeDashoffset: 0, opacity: 0.35, duration: 0.85, stagger: 0.1 },
-          0.7
-        );
-      }
-
-      // Phase 6 (0.9s): Ecosystem modules appear
-      tl.fromTo(
-        "[data-module-card]",
-        { y: 20, opacity: 0.4 },
-        { y: 0, opacity: 1, duration: 0.55, stagger: 0.1, ease: "power2.out" },
-        0.9
-      );
-
-      // Phase 7 (1.1s): Technology system nodes stagger in
-      tl.fromTo(
-        "[data-tech-node]",
-        { opacity: 0.4, y: 8 },
-        { opacity: 1, y: 0, duration: 0.4, stagger: 0.03, ease: "power2.out" },
-        1.1
+      // 2. Skill cards stagger entrance
+      gsap.fromTo(
+        "[data-skill-card]",
+        { opacity: 0.2, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top 78%",
+            once: true,
+            toggleActions: "play none none none",
+          },
+        }
       );
     }, containerRef);
 
@@ -155,213 +143,105 @@ export const Skills: React.FC = () => {
   }, []);
 
   return (
-    <section id="skills" ref={containerRef} className="py-36 px-6 sm:px-8 max-w-7xl mx-auto z-10 relative overflow-hidden">
+    <section
+      id="skills"
+      ref={containerRef}
+      className="py-32 sm:py-40 px-6 sm:px-8 max-w-7xl mx-auto z-10 relative"
+    >
       {/* Section Header */}
-      <div className="mb-16">
+      <div className="mb-14 sm:mb-16">
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs mb-3">
           <span className="font-bold text-accent tracking-widest uppercase">
             03 / TOOLKIT
           </span>
           <span className="text-slate-400 font-mono tracking-widest uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10">
-            CONNECTED SYSTEMS / 23 TECHNOLOGIES
+            {skillCategories.length} CORE DOMAINS · {totalSkillsCount} TECHNOLOGIES
           </span>
         </div>
 
         <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-primary tracking-tight leading-tight mt-1">
-          AI &amp; Automation <span className="font-serif italic font-normal text-accent bg-gradient-to-r from-accent via-purple-300 to-accent-cyan bg-clip-text text-transparent">Ecosystem.</span>
+          Technical <span className="font-serif italic font-normal text-accent bg-gradient-to-r from-accent via-purple-300 to-accent-cyan bg-clip-text text-transparent">Capabilities.</span>
         </h2>
-        
+
         <p className="text-sm sm:text-base text-primary-muted mt-3 max-w-2xl leading-relaxed">
-          Connected technology architecture linking AI applications, LLM workflows, automation pipelines, and developer tooling.
+          Technical foundation across generative AI, full-stack software development, machine learning, and database management.
         </p>
 
-        {/* Animated Horizontal Signal Header Line */}
-        <div data-skills-signal className="w-full h-px bg-gradient-to-r from-accent/60 via-white/20 to-transparent mt-6 opacity-100" />
+        {/* Minimal Horizontal Divider */}
+        <div
+          data-skills-divider
+          className="w-full h-px bg-gradient-to-r from-accent/50 via-white/10 to-transparent mt-8 opacity-100"
+        />
       </div>
 
-      {/* System Status Decorative Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-slate-400 mb-10 pb-3 border-b border-white/10 tracking-widest uppercase">
-        <span className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          AI SYSTEM / CONNECTED
-        </span>
-        <span className="hidden sm:inline">23 TECHNOLOGIES / 04 DOMAINS</span>
-        <span className="text-accent font-bold">AUTOMATION / ACTIVE</span>
-      </div>
+      {/* Balanced 2x2 Desktop Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        {skillCategories.map((category) => {
+          const Icon = category.icon;
 
-      {/* Main Radial AI Architecture Visualization Container */}
-      <div className="relative py-16 px-4 sm:px-8 border-y border-white/10 flex flex-col items-center min-h-[640px]">
-        {/* Background Technical Grid Overlay */}
-        <div data-sys-grid className="pointer-events-none absolute inset-0 bg-[radial-gradient(#8B5CF6_1px,transparent_1px)] [background-size:24px_24px] opacity-15 z-0" />
+          return (
+            <div
+              key={category.id}
+              data-skill-card
+              className="group relative rounded-2xl bg-surface/80 border border-white/10 hover:border-accent/40 p-6 sm:p-8 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-accent/5 hover:-translate-y-1 flex flex-col justify-between opacity-100"
+            >
+              {/* Card Ambient Glow on Hover */}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-accent/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-        {/* Desktop Multi-Path SVG Topology Network */}
-        <svg
-          ref={svgLinesRef}
-          aria-hidden="true"
-          className="hidden md:block pointer-events-none absolute inset-0 w-full h-full stroke-accent/40 fill-none z-0"
-        >
-          {/* Branch 0: Top-Left (LLM WORKFLOWS) */}
-          <path
-            data-topology-path
-            d="M 640 160 L 320 280"
-            strokeWidth="1.5"
-            strokeDasharray="4,4"
-            className={`transition-all duration-300 ${
-              hoveredModule === 0 ? "stroke-accent opacity-100 stroke-[2.5px]" : hoveredModule !== null ? "opacity-15" : "opacity-35"
-            }`}
-          />
-          {/* Branch 1: Top-Right (AUTOMATION & PIPELINES) */}
-          <path
-            data-topology-path
-            d="M 640 160 L 960 280"
-            strokeWidth="1.5"
-            strokeDasharray="4,4"
-            className={`transition-all duration-300 ${
-              hoveredModule === 1 ? "stroke-accent opacity-100 stroke-[2.5px]" : hoveredModule !== null ? "opacity-15" : "opacity-35"
-            }`}
-          />
-          {/* Branch 2: Bottom-Left (PYTHON & AI APPS) */}
-          <path
-            data-topology-path
-            d="M 640 160 L 320 540"
-            strokeWidth="1.5"
-            strokeDasharray="4,4"
-            className={`transition-all duration-300 ${
-              hoveredModule === 2 ? "stroke-accent opacity-100 stroke-[2.5px]" : hoveredModule !== null ? "opacity-15" : "opacity-35"
-            }`}
-          />
-          {/* Branch 3: Bottom-Right (DATABASES & TOOLS) */}
-          <path
-            data-topology-path
-            d="M 640 160 L 960 540"
-            strokeWidth="1.5"
-            strokeDasharray="4,4"
-            className={`transition-all duration-300 ${
-              hoveredModule === 3 ? "stroke-accent opacity-100 stroke-[2.5px]" : hoveredModule !== null ? "opacity-15" : "opacity-35"
-            }`}
-          />
-
-          {/* Animated Data Particles Traveling along SVG Paths */}
-          <g className="opacity-90">
-            <circle r="3" className="fill-accent shadow-md">
-              <animateMotion path="M 640 160 L 320 280" dur="4.0s" repeatCount="indefinite" />
-            </circle>
-            <circle r="3" className="fill-accent-cyan shadow-md">
-              <animateMotion path="M 640 160 L 960 280" dur="4.6s" repeatCount="indefinite" />
-            </circle>
-            <circle r="3" className="fill-purple-300 shadow-md">
-              <animateMotion path="M 640 160 L 320 540" dur="5.0s" repeatCount="indefinite" />
-            </circle>
-            <circle r="3" className="fill-accent shadow-md">
-              <animateMotion path="M 640 160 L 960 540" dur="5.4s" repeatCount="indefinite" />
-            </circle>
-          </g>
-        </svg>
-
-        {/* Mobile Vertical Architecture Line */}
-        <svg
-          aria-hidden="true"
-          className="md:hidden pointer-events-none absolute inset-0 w-full h-full stroke-accent/30 stroke-[1.5] stroke-dasharray-[4,4] fill-none z-0"
-        >
-          <line x1="50%" y1="5%" x2="50%" y2="95%" />
-        </svg>
-
-        {/* Substantial Central Hero Technology Core Orb */}
-        <div
-          data-center-orb
-          className={`relative z-10 mb-20 text-center opacity-100 transition-all duration-300 ease-out flex items-center justify-center ${
-            hoveredModule !== null ? "scale-105" : "scale-100"
-          }`}
-          style={{ transform: `translate3d(${mouseOffset.x * 0.3}px, ${mouseOffset.y * 0.3}px, 0)` }}
-        >
-          {/* Outer Dashed Rotating SVG Orbital Ring */}
-          <div
-            data-orbital-ring
-            className="absolute w-44 h-44 sm:w-56 sm:h-56 rounded-full border border-dashed border-accent/40 animate-[spin_25s_linear_infinite] pointer-events-none opacity-40 shadow-[0_0_20px_rgba(139,92,246,0.2)]"
-          />
-
-          {/* Inner Concentric Ring */}
-          <div className="absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full border border-accent/25 bg-accent/5 backdrop-blur-sm pointer-events-none" />
-
-          {/* Central Glowing System Orb */}
-          <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-accent bg-background/95 shadow-[0_0_35px_rgba(139,92,246,0.35)] backdrop-blur-md flex flex-col items-center justify-center p-2 group cursor-default">
-            <span className="w-3 h-3 rounded-full bg-accent animate-ping mb-1" />
-            <span className="font-mono text-[10px] sm:text-xs font-extrabold text-accent tracking-wider uppercase leading-tight text-center">
-              AI &amp; AUTOMATION<br />CORE
-            </span>
-          </div>
-        </div>
-
-        {/* 4 Ecosystem Radial Modules (No Rectangular Cards, Interactive Hover Dimming & Parallax) */}
-        <div
-          className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-14 sm:gap-20 w-full transition-transform duration-300 ease-out"
-          style={{ transform: `translate3d(${mouseOffset.x}px, ${mouseOffset.y}px, 0)` }}
-        >
-          {ecosystem.map((grp) => {
-            const isHovered = hoveredModule === grp.id;
-            const isDimmed = hoveredModule !== null && !isHovered;
-
-            return (
-              <div
-                key={grp.id}
-                data-module-card
-                onMouseEnter={() => setHoveredModule(grp.id)}
-                onMouseLeave={() => setHoveredModule(null)}
-                className={`flex flex-col gap-4 transition-all duration-300 opacity-100 ${
-                  isDimmed ? "opacity-35 scale-[0.99]" : "opacity-100"
-                }`}
-              >
-                {/* Module Header & Index */}
-                <div className="flex items-center justify-between pb-2 border-b border-white/10 font-mono text-xs">
-                  <div className="flex items-center gap-2.5 font-bold tracking-widest uppercase">
-                    <span className="text-accent">{grp.number}</span>
-                    <span className={`w-2 h-2 rounded-full transition-colors ${isHovered ? "bg-accent scale-125 shadow-[0_0_8px_#8B5CF6]" : "bg-white/30"}`} />
-                    <h3 className={`transition-colors ${isHovered ? "text-accent" : "text-primary"}`}>
-                      {grp.category}
-                    </h3>
+              <div>
+                {/* Header: Number, Icon, and Domain Category */}
+                <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-accent group-hover:bg-accent/10 group-hover:border-accent/30 transition-colors">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-base sm:text-lg text-primary group-hover:text-white transition-colors">
+                        {category.title}
+                      </h3>
+                      <p className="font-mono text-[11px] text-accent tracking-wide">
+                        {category.tagline}
+                      </p>
+                    </div>
                   </div>
-
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    {grp.items.length} COMPONENT NODES
+                  <span className="font-mono text-xs font-bold text-slate-500 group-hover:text-accent transition-colors">
+                    {category.number}
                   </span>
                 </div>
 
-                {/* Directional System Flow Lines */}
-                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-slate-400">
-                  <span className="text-accent text-[10px]">SYSTEM FLOW:</span>
-                  {grp.flow.map((step, sIdx) => (
-                    <React.Fragment key={sIdx}>
-                      <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">
-                        {step}
-                      </span>
-                      {sIdx < grp.flow.length - 1 && (
-                        <span className="text-accent font-bold">→</span>
-                      )}
-                    </React.Fragment>
-                  ))}
+                {/* Factual Domain Description */}
+                <p className="text-xs sm:text-sm text-primary-muted leading-relaxed mb-6 font-sans">
+                  {category.description}
+                </p>
+              </div>
+
+              {/* Technology Badges */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
+                    Stack &amp; Tools
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-500">
+                    {category.skills.length} skills
+                  </span>
                 </div>
 
-                {/* Interactive Component Nodes */}
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {grp.items.map((item, idx) => (
+                <div className="flex flex-wrap gap-2">
+                  {category.skills.map((skill, idx) => (
                     <div
                       key={idx}
-                      data-tech-node
-                      className={`px-3.5 py-2 rounded-lg text-xs font-mono border transition-all cursor-default opacity-100 flex items-center gap-2 ${
-                        isHovered
-                          ? "bg-white/10 border-accent text-white -translate-y-0.5 shadow-md shadow-accent/15"
-                          : "bg-white/[0.03] border-white/10 text-slate-300 hover:border-accent hover:text-white hover:-translate-y-0.5"
-                      }`}
+                      tabIndex={0}
+                      className="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/[0.03] border border-white/10 text-slate-300 hover:border-accent/60 hover:text-white hover:bg-white/[0.08] transition-all duration-200 cursor-default outline-none focus-visible:ring-1 focus-visible:ring-accent flex items-center gap-2"
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full transition-colors ${isHovered ? "bg-accent" : "bg-white/30"}`} />
-                      <span>{item}</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent/70 group-hover:bg-accent transition-colors" />
+                      <span>{skill}</span>
                     </div>
                   ))}
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
