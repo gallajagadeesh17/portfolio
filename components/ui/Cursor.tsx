@@ -126,16 +126,16 @@ export const Cursor: React.FC = () => {
       {cursorText ? (
         <div
           ref={badgeRef}
-          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent text-white font-mono text-[10px] font-bold tracking-widest px-2.5 py-1.5 shadow-xl flex items-center justify-center will-change-transform scale-110"
+          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent text-background font-mono text-[10px] font-bold tracking-widest px-2.5 py-1.5 shadow-xl flex items-center justify-center will-change-transform scale-110"
         >
           {cursorText}
         </div>
       ) : (
         <>
-          {/* Cyan Leading Center Dot */}
+          {/* Leading Center Dot */}
           <div
             ref={dotRef}
-            className={`fixed top-0 left-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-cyan transition-transform duration-75 ease-out will-change-transform ${
+            className={`fixed top-0 left-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-transform duration-75 ease-out will-change-transform ${
               isPointer ? "scale-[1.4]" : "scale-100"
             }`}
           />

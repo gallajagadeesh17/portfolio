@@ -1,258 +1,350 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { projectsData, Project } from "@/content/projects";
+import { projectsData, Project, ProjectFilterCategory } from "@/content/projects";
 import { ProjectModal } from "@/components/ui/ProjectModal";
+import { getGSAP, prefersReducedMotion } from "@/lib/gsap";
 import {
   ExternalLink,
   Github,
-  CheckCircle2,
   ArrowUpRight,
-  Sparkles,
+  Globe,
+  CheckCircle2,
 } from "lucide-react";
 
+type FilterOption = "All" | ProjectFilterCategory;
+
+const filterOptions: FilterOption[] = [
+  "All",
+  "Full-Stack",
+  "AI Agents",
+  "Automation",
+  "Machine Learning",
+];
+
 export const ProjectBrowser: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const flagshipVisualRef = useRef<HTMLDivElement | null>(null);
+  const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
   const [selectedModalProject, setSelectedModalProject] =
     useState<Project | null>(null);
 
-  // The primary flagship project (Saarthi-AI)
-  const featuredProject = projectsData[0];
-  // The remaining 4 engineering projects
-  const secondaryProjects = projectsData.slice(1);
+  const filteredProjects =
+    activeFilter === "All"
+      ? projectsData
+      : projectsData.filter((project) =>
+          project.filterTags.includes(activeFilter)
+        );
+
+  const showSpotlight =
+    activeFilter === "All" || activeFilter === "Full-Stack";
+  const flagshipProject = showSpotlight ? filteredProjects[0] : null;
+  const gridProjects = showSpotlight
+    ? filteredProjects.slice(1)
+    : filteredProjects;
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !containerRef.current) return;
+    const { gsap, ScrollTrigger } = getGSAP();
+
+    const ctx = gsap.context(() => {
+      // Staggered card entrance (`y: 28 -> 0`, `opacity: 0 -> 1`, `stagger: 0.08`, `0.65s`, `power3.out`)
+      const cards = containerRef.current?.querySelectorAll("[data-work-card]");
+      if (cards?.length) {
+        gsap.fromTo(
+          cards,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top 82%",
+              once: true,
+              toggleActions: "play none none none",
+            },
+          }
+        );
+      }
+
+      // Subtle scroll-linked vertical parallax on MAKKMAL visual (`y: -18 -> 18`)
+      if (flagshipVisualRef.current) {
+        gsap.fromTo(
+          flagshipVisualRef.current,
+          { y: -18 },
+          {
+            y: 18,
+            ease: "none",
+            scrollTrigger: {
+              trigger: flagshipVisualRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+    }, containerRef);
+
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    return () => ctx.revert();
+  }, [activeFilter]);
 
   return (
-    <div className="w-full space-y-12 sm:space-y-16">
-      {/* 1. Flagship Featured Project Card */}
-      {featuredProject && (
-        <div className="relative rounded-3xl bg-surface/90 border border-white/10 hover:border-accent/40 p-6 sm:p-8 lg:p-10 backdrop-blur-md transition-all duration-300 hover:shadow-2xl hover:shadow-accent/5 group">
-          {/* Subtle Ambient Hover Glow */}
-          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-accent/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+    <div className="w-full space-y-12">
+      {/* Subtle Category Filter Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div
+          role="tablist"
+          aria-label="Filter projects by category"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {filterOptions.map((option) => {
+            const isActive = activeFilter === option;
+            return (
+              <button
+                key={option}
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveFilter(option)}
+                className={`px-3.5 py-1.5 rounded-md font-mono text-xs transition-colors duration-200 border ${
+                  isActive
+                    ? "bg-[#F59E0B] text-[#0A0B0D] border-[#F59E0B] font-bold"
+                    : "bg-transparent text-primary-muted border-white/10 hover:border-white/25 hover:text-primary"
+                }`}
+                data-cursor="open"
+              >
+                {option}
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Column: Information, Highlights, Stack & Actions */}
-            <div className="lg:col-span-6 flex flex-col justify-between order-2 lg:order-1">
-              <div>
-                {/* Meta Header */}
-                <div className="flex flex-wrap items-center gap-3 mb-4 font-mono text-xs">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/15 border border-accent/30 text-accent font-bold uppercase tracking-wider text-[11px]">
-                    <Sparkles className="w-3 h-3 text-accent" />
-                    FEATURED SYSTEM · {featuredProject.number}
-                  </span>
-                  <span className="text-white/20">•</span>
-                  <span className="text-slate-400 uppercase tracking-widest font-mono text-[11px]">
-                    {featuredProject.category}
-                  </span>
-                </div>
+        <span className="font-mono text-xs text-primary-muted">
+          {String(filteredProjects.length).padStart(2, "0")} /{" "}
+          {String(projectsData.length).padStart(2, "0")} SYSTEMS
+        </span>
+      </div>
 
-                {/* Title & Subtitle */}
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary tracking-tight mb-2 group-hover:text-white transition-colors">
-                  {featuredProject.title}
-                </h3>
-                <p className="font-mono text-xs sm:text-sm text-accent mb-4">
-                  {featuredProject.subtitle}
-                </p>
-
-                {/* Summary */}
-                <p className="text-sm sm:text-base text-primary-muted leading-relaxed mb-6">
-                  {featuredProject.shortDescription}
-                </p>
-
-                {/* Key Architectural Highlights */}
-                <div className="space-y-2.5 mb-8">
-                  {featuredProject.keyPoints.slice(0, 3).map((pt, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-                      <span className="leading-snug">{pt}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Technologies & Action Links */}
-              <div className="space-y-6 pt-6 border-t border-white/10">
-                <div className="flex flex-wrap gap-2">
-                  {featuredProject.technologies.map((tech, idx) => (
-                    <span
-                      key={idx}
-                      className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-slate-300"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                  <button
-                    onClick={() => setSelectedModalProject(featuredProject)}
-                    className="px-6 py-3 rounded-xl bg-accent hover:bg-accent/90 text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-2 shadow-lg shadow-accent/20"
+      {/* All-Visible Projects */}
+      <div ref={containerRef} className="space-y-14">
+        {/* 1. Flagship Case Study — 01 / MAKKMAL */}
+        {flagshipProject && (
+          <article
+            data-work-card
+            className="pt-8 pb-10 border-t border-b border-white/10"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Visual Frame with Scroll Parallax (6 Cols) */}
+              <div
+                onClick={() => setSelectedModalProject(flagshipProject)}
+                className="lg:col-span-6 relative rounded-xl overflow-hidden bg-[#121418] border border-white/10 hover:border-amber-500/40 cursor-pointer group transition-colors duration-300"
+              >
+                <div className="relative w-full h-64 sm:h-72 lg:h-80 overflow-hidden">
+                  <div
+                    ref={flagshipVisualRef}
+                    className="relative w-full h-full will-change-transform"
                   >
-                    EXPLORE CASE DETAILS <ArrowUpRight className="w-4 h-4" />
-                  </button>
-
-                  {featuredProject.liveUrl && (
-                    <a
-                      href={featuredProject.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-white/30 text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-2"
-                    >
-                      LIVE DEMO <ExternalLink className="w-4 h-4" />
-                    </a>
-                  )}
-
-                  {featuredProject.githubUrl && (
-                    <a
-                      href={featuredProject.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="View on GitHub"
-                      className="p-3 rounded-xl bg-transparent border border-white/15 hover:border-white/30 text-primary hover:text-white transition-colors"
-                    >
-                      <Github className="w-4 h-4" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Interactive Visual Frame */}
-            <div
-              onClick={() => setSelectedModalProject(featuredProject)}
-              className="lg:col-span-6 relative w-full h-64 sm:h-80 lg:h-96 rounded-2xl overflow-hidden bg-black/60 border border-white/10 cursor-pointer group/frame flex items-center justify-center order-1 lg:order-2"
-            >
-              <div className="absolute inset-0 bg-accent-glow blur-[100px] opacity-20 pointer-events-none" />
-              <Image
-                src={featuredProject.image}
-                alt={featuredProject.title}
-                fill
-                priority
-                className="object-contain p-4 sm:p-6 transition-transform duration-500 group-hover/frame:scale-[1.03]"
-              />
-              <div className="absolute top-4 right-4 font-mono text-[11px] text-accent px-2.5 py-1 rounded-md bg-background/80 border border-white/10 backdrop-blur-md opacity-0 group-hover/frame:opacity-100 transition-opacity">
-                VIEW ARCHIVE ↗
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Grid of Secondary Engineering Systems (2x2 Grid) */}
-      <div>
-        <div className="flex items-center justify-between mb-6 pb-3 border-b border-white/10">
-          <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-400">
-            ENGINEERING ARCHIVE / SYSTEMS 02 – 05
-          </h3>
-          <span className="font-mono text-xs text-accent">
-            {secondaryProjects.length} ADDITIONAL SYSTEMS
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {secondaryProjects.map((project) => (
-            <div
-              key={project.id}
-              className="group relative rounded-2xl bg-surface/80 border border-white/10 hover:border-accent/40 p-6 sm:p-7 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-accent/5 hover:-translate-y-1 flex flex-col justify-between"
-            >
-              {/* Card Ambient Glow on Hover */}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-accent/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-              <div>
-                {/* Project Image Preview Frame */}
-                <div
-                  onClick={() => setSelectedModalProject(project)}
-                  className="relative w-full h-48 sm:h-56 rounded-xl overflow-hidden bg-black/60 border border-white/10 mb-5 cursor-pointer group/img flex items-center justify-center"
-                >
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    className="object-contain p-3 transition-transform duration-500 group-hover/img:scale-[1.03]"
-                  />
-                  <div className="absolute top-3 left-3 font-mono text-[10px] text-slate-400 px-2 py-0.5 rounded bg-background/80 border border-white/10 backdrop-blur-sm">
-                    SYSTEM {project.number}
-                  </div>
-                  <div className="absolute bottom-3 right-3 font-mono text-[10px] text-accent px-2 py-0.5 rounded bg-background/80 border border-white/10 backdrop-blur-sm opacity-0 group-hover/img:opacity-100 transition-opacity">
-                    EXPAND ↗
+                    <Image
+                      src={flagshipProject.image}
+                      alt={flagshipProject.title}
+                      fill
+                      priority
+                      className="object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
                   </div>
                 </div>
-
-                {/* Meta & Title */}
-                <div className="flex items-center justify-between gap-2 mb-2 font-mono text-xs">
-                  <span className="text-accent uppercase tracking-wider text-[11px]">
-                    // {project.category}
-                  </span>
-                  <span className="text-slate-500 text-[10px]">
-                    SYS {project.number}
-                  </span>
-                </div>
-
-                <h4 className="text-xl font-bold text-primary mb-1 group-hover:text-white transition-colors">
-                  {project.title}
-                </h4>
-
-                <p className="font-mono text-xs text-primary-muted mb-3">
-                  {project.subtitle}
-                </p>
-
-                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
-                  {project.shortDescription}
-                </p>
               </div>
 
-              {/* Technologies & Links */}
-              <div>
-                <div className="flex flex-wrap gap-1.5 mb-6">
-                  {project.technologies.map((tech, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-xs font-mono text-slate-300"
-                    >
-                      {tech}
+              {/* Engineering Breakdown (6 Cols) */}
+              <div className="lg:col-span-6 flex flex-col justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3 mb-3 font-mono text-xs">
+                    <span className="text-[#F59E0B] font-bold">
+                      {flagshipProject.number} / FLAGSHIP
                     </span>
-                  ))}
+                    <span className="text-white/20">•</span>
+                    <span className="text-primary-muted uppercase tracking-wider text-[11px]">
+                      Technical Department Head &amp; Lead Full-Stack Developer
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-baseline gap-4 mb-3">
+                    <h3 className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">
+                      {flagshipProject.title}
+                    </h3>
+                    {flagshipProject.liveUrl && (
+                      <a
+                        href={flagshipProject.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#F59E0B] hover:underline"
+                      >
+                        <Globe className="w-3.5 h-3.5" />
+                        <span>makkmal.com</span>
+                      </a>
+                    )}
+                  </div>
+
+                  <p className="text-sm sm:text-base text-primary-muted leading-relaxed mb-5">
+                    {flagshipProject.shortDescription}
+                  </p>
+
+                  <ul className="space-y-2 mb-6">
+                    {flagshipProject.keyPoints.slice(0, 3).map((pt, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-primary-muted"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                  <button
+                <div className="space-y-5 pt-5 border-t border-white/10">
+                  <div className="flex flex-wrap gap-2">
+                    {flagshipProject.technologies.map((tech, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2.5 py-1 rounded-md border border-white/10 text-xs font-mono text-primary-muted"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
+                    {flagshipProject.liveUrl && (
+                      <a
+                        href={flagshipProject.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-5 py-2.5 rounded-lg bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-[#0A0B0D] font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-2"
+                        data-cursor="open"
+                      >
+                        VISIT LIVE SITE ↗
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedModalProject(flagshipProject)}
+                      className="px-5 py-2.5 rounded-lg border border-white/10 hover:border-amber-500/40 text-primary font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-1.5"
+                      data-cursor="open"
+                    >
+                      CASE STUDY <ArrowUpRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        )}
+
+        {/* 2. All-Visible Project Grid (`02`–`06`) */}
+        {gridProjects.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {gridProjects.map((project) => (
+              <article
+                key={project.id}
+                data-work-card
+                className="group rounded-xl bg-[#121418]/70 border border-white/10 hover:border-amber-500/40 p-5 sm:p-6 transition-colors duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  {/* Index & Category */}
+                  <div className="flex items-center justify-between gap-2 mb-3 font-mono text-[11px]">
+                    <span className="text-[#F59E0B] font-bold">
+                      {project.number}
+                    </span>
+                    <span className="text-primary-muted uppercase tracking-wider">
+                      {project.category}
+                    </span>
+                  </div>
+
+                  {/* Preview Image */}
+                  <div
                     onClick={() => setSelectedModalProject(project)}
-                    className="font-mono text-xs font-bold text-accent hover:text-purple-300 transition-colors inline-flex items-center gap-1.5"
+                    className="relative w-full h-44 rounded-lg overflow-hidden bg-[#0A0B0D] border border-white/10 mb-4 cursor-pointer"
                   >
-                    CASE DETAILS <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
+                    <Image
+                      src={project.image}
+                      alt={project.title}
+                      fill
+                      className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
 
-                  <div className="flex items-center gap-2">
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white font-mono text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-                      >
-                        LIVE <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
+                  <h3 className="text-lg font-bold text-primary tracking-tight mb-1">
+                    {project.title}
+                  </h3>
+                  <p className="text-xs text-primary-muted leading-relaxed line-clamp-2 mb-4">
+                    {project.shortDescription}
+                  </p>
+                </div>
 
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="View on GitHub"
-                        className="p-2 rounded-lg border border-white/15 hover:border-white/30 text-primary hover:text-white transition-colors"
+                <div>
+                  {/* Stack Pills */}
+                  <div className="flex flex-wrap gap-1.5 mb-5">
+                    {project.technologies.slice(0, 4).map((tech, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2 py-0.5 rounded border border-white/10 text-[11px] font-mono text-primary-muted"
                       >
-                        <Github className="w-3.5 h-3.5" />
-                      </a>
-                    )}
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Direct Triggers */}
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10 font-mono text-[11px]">
+                    <div className="flex items-center gap-3">
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${project.title} Source Code`}
+                          className="text-primary-muted hover:text-primary transition-colors inline-flex items-center gap-1"
+                          data-cursor="open"
+                        >
+                          <Github className="w-3.5 h-3.5" />
+                          <span>CODE</span>
+                        </a>
+                      )}
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#F59E0B] hover:underline inline-flex items-center gap-1 font-semibold"
+                          data-cursor="open"
+                        >
+                          LIVE <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedModalProject(project)}
+                      className="font-bold text-primary hover:text-[#F59E0B] transition-colors inline-flex items-center gap-1"
+                      data-cursor="open"
+                    >
+                      DETAILS <ArrowUpRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    </button>
                   </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Case Study Modal */}

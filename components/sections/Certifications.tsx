@@ -2,28 +2,35 @@
 
 import React, { useEffect, useRef } from "react";
 import { certificationsData } from "@/content/certifications";
-import { getGSAP, prefersReducedMotion } from "@/lib/gsap";
+import {
+  getGSAP,
+  prefersReducedMotion,
+  animateLineMaskReveal,
+  animateDividerDraw,
+} from "@/lib/gsap";
 
 export const Certifications: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (prefersReducedMotion() || !containerRef.current) return;
     const { gsap } = getGSAP();
 
     const ctx = gsap.context(() => {
-      // Staggered reveal of certificate rows
+      animateLineMaskReveal(containerRef.current!);
+      animateDividerDraw(containerRef.current!);
+
       const rows = containerRef.current?.querySelectorAll("[data-cert-row]");
       if (rows?.length) {
         gsap.fromTo(
           rows,
-          { opacity: 0.2, y: 16 },
+          { y: 20, opacity: 0 },
           {
-            opacity: 1,
             y: 0,
-            duration: 0.6,
-            stagger: 0.1,
-            ease: "power2.out",
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: "power3.out",
             scrollTrigger: {
               trigger: containerRef.current,
               start: "top 80%",
@@ -42,49 +49,77 @@ export const Certifications: React.FC = () => {
     <section
       id="certifications"
       ref={containerRef}
-      className="py-32 sm:py-40 px-6 sm:px-8 max-w-7xl mx-auto z-10 relative overflow-hidden"
+      className="bg-[#F8F7F4] text-[#0F1115] border-y border-zinc-200 py-24 sm:py-32 relative z-10"
     >
-      {/* Section Header */}
-      <div className="mb-14 sm:mb-16">
-        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs mb-3">
-          <span className="font-bold text-accent tracking-widest uppercase">
-            05 / CERTIFICATIONS
-          </span>
-          <span className="text-slate-400 font-mono tracking-widest uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10">
-            {certificationsData.length} CREDENTIALS
-          </span>
+      <div className="max-w-7xl mx-auto px-6 sm:px-8">
+        {/* Header */}
+        <div className="mb-12 sm:mb-14">
+          <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs mb-3">
+            <span className="font-bold text-[#D97706] tracking-widest uppercase">
+              06 / CERTIFICATIONS
+            </span>
+            <span className="text-zinc-500 font-mono tracking-widest uppercase">
+              {certificationsData.length} VERIFIED CREDENTIALS
+            </span>
+          </div>
+
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#0F1115] tracking-tight leading-tight mt-1">
+            <span className="block overflow-hidden">
+              <span data-reveal-line className="block will-change-transform">
+                Credentials &amp;{" "}
+                <span className="font-serif italic font-normal text-[#D97706]">
+                  Certifications.
+                </span>
+              </span>
+            </span>
+          </h2>
+
+          <p className="text-sm sm:text-base text-zinc-600 mt-3 max-w-2xl leading-relaxed">
+            Verified professional certifications and technical job simulations.
+          </p>
+
+          <div
+            data-reveal-divider
+            className="w-full h-px bg-zinc-200 mt-8"
+          />
         </div>
 
-        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-primary tracking-tight leading-tight mt-1">
-          Credentials &amp;{" "}
-          <span className="font-serif italic font-normal text-accent bg-gradient-to-r from-accent via-purple-300 to-accent-cyan bg-clip-text text-transparent">
-            Certifications.
-          </span>
-        </h2>
-        <p className="text-sm sm:text-base text-primary-muted mt-3 max-w-2xl leading-relaxed">
-          Verified professional certifications and technical simulations.
-        </p>
-      </div>
+        {/* Clean Editorial Rows */}
+        <div className="flex flex-col">
+          {certificationsData.map((cert, idx) => (
+            <div
+              key={cert.id}
+              data-cert-row
+              className="py-7 sm:py-8 border-b border-zinc-200 hover:border-zinc-400 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-8 group transition-colors duration-200"
+            >
+              <div className="flex items-start sm:items-center gap-5 sm:gap-8 min-w-0">
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#D97706] shrink-0 pt-1 sm:pt-0">
+                  0{idx + 1}
+                </span>
 
-      {/* Clean Minimal Vertical List */}
-      <div className="flex flex-col border-t border-white/10">
-        {certificationsData.map((cert, idx) => (
-          <div
-            key={cert.id}
-            data-cert-row
-            className="py-7 sm:py-8 border-b border-white/10 flex items-start sm:items-center gap-5 sm:gap-8 group transition-colors hover:border-accent/30 opacity-100"
-          >
-            {/* Number index */}
-            <span className="font-mono text-xs sm:text-sm font-bold text-accent shrink-0 pt-1 sm:pt-0">
-              0{idx + 1}
-            </span>
+                <div className="min-w-0">
+                  <h3 className="text-lg sm:text-2xl font-bold text-[#0F1115] group-hover:text-[#D97706] transition-colors duration-200 leading-snug break-words">
+                    {cert.title}
+                  </h3>
+                  <p className="font-mono text-xs text-zinc-600 mt-1">
+                    {cert.issuer} · {cert.date}
+                  </p>
+                </div>
+              </div>
 
-            {/* Certificate Title Only */}
-            <h3 className="text-lg sm:text-2xl md:text-3xl font-bold text-primary group-hover:text-accent transition-colors leading-snug break-words">
-              {cert.title}
-            </h3>
-          </div>
-        ))}
+              <div className="flex flex-wrap gap-1.5 md:justify-end shrink-0 pl-9 sm:pl-12 md:pl-0">
+                {cert.skillsVerified.map((skill) => (
+                  <span
+                    key={skill}
+                    className="px-2.5 py-1 rounded-md bg-white border border-zinc-200 text-[11px] font-mono text-zinc-700"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

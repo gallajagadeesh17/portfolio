@@ -36,7 +36,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-surface border border-surface-border p-6 sm:p-8 md:p-10 shadow-2xl text-primary"
+        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#121418] border border-white/10 p-6 sm:p-8 md:p-10 text-primary"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -67,18 +67,17 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
         </p>
 
         {/* Featured Image */}
-        <div className="relative w-full h-56 sm:h-72 md:h-96 rounded-xl overflow-hidden mb-8 border border-white/10 bg-slate-950">
+        <div className="relative w-full h-56 sm:h-72 md:h-96 rounded-xl overflow-hidden mb-8 border border-surface-border bg-background">
           <Image
             src={project.image}
             alt={project.title}
             fill
             className="object-contain p-3 sm:p-4"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent opacity-60" />
         </div>
 
         {/* Short Description */}
-        <div className="p-5 rounded-xl bg-white/[0.02] border border-white/5 mb-8">
+        <div className="p-5 rounded-xl bg-white/[0.02] border border-surface-border mb-8">
           <h3 className="text-xs font-mono uppercase tracking-wider text-accent font-semibold mb-2 flex items-center gap-2">
             <Cpu className="w-4 h-4" /> System Overview
           </h3>
@@ -109,7 +108,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             {project.technologies.map((tech, idx) => (
               <span
                 key={idx}
-                className="px-3 py-1 text-xs font-mono rounded-lg bg-white/5 border border-white/10 text-accent font-medium"
+                className="px-3 py-1 text-xs font-mono rounded-md bg-white/[0.03] border border-surface-border text-primary-muted font-medium"
               >
                 {tech}
               </span>
@@ -135,7 +134,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent/90 text-white font-mono text-xs font-bold uppercase transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent/90 text-background font-mono text-xs font-bold uppercase transition-colors"
               data-cursor="expand"
             >
               <ExternalLink className="w-4 h-4" /> LIVE DEMO ↗

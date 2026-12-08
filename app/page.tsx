@@ -1,47 +1,52 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Intro } from "@/components/sections/Intro";
+import React, { useCallback, useEffect, useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Hero } from "@/components/sections/Hero";
-import { Marquee } from "@/components/sections/Marquee";
 import { About } from "@/components/sections/About";
-import { Journey } from "@/components/sections/Journey";
-import { Skills } from "@/components/sections/Skills";
 import { Work } from "@/components/sections/Work";
+import { Skills } from "@/components/sections/Skills";
+import { Journey } from "@/components/sections/Journey";
 import { Experience } from "@/components/sections/Experience";
 import { Certifications } from "@/components/sections/Certifications";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/layout/Footer";
+import { WelcomeSignature } from "@/components/ui/WelcomeSignature";
+import { getGSAP } from "@/lib/gsap";
 
 export default function Home() {
-  const [introCompleted, setIntroCompleted] = useState(false);
+  const [welcomeComplete, setWelcomeComplete] = useState(false);
 
   useEffect(() => {
-    const hasSeenIntro = sessionStorage.getItem("hasSeenIntro");
-    if (hasSeenIntro) {
-      setIntroCompleted(true);
-    }
+    const rafId = requestAnimationFrame(() => {
+      const { ScrollTrigger } = getGSAP();
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(rafId);
   }, []);
 
-  const handleIntroComplete = () => {
-    sessionStorage.setItem("hasSeenIntro", "true");
-    setIntroCompleted(true);
-  };
+  const handleWelcomeComplete = useCallback(() => {
+    setWelcomeComplete(true);
+    requestAnimationFrame(() => {
+      const { ScrollTrigger } = getGSAP();
+      ScrollTrigger.refresh();
+    });
+  }, []);
 
   return (
     <main className="relative min-h-screen bg-background">
-      {!introCompleted && <Intro onComplete={handleIntroComplete} />}
+      {!welcomeComplete && (
+        <WelcomeSignature onComplete={handleWelcomeComplete} />
+      )}
 
       <Navbar />
 
       <div className="relative">
-        <Hero />
-        <Marquee />
+        <Hero ready={welcomeComplete} />
         <About />
-        <Journey />
-        <Skills />
         <Work />
+        <Skills />
+        <Journey />
         <Experience />
         <Certifications />
         <Contact />

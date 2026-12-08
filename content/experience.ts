@@ -10,6 +10,20 @@ export interface ExperienceItem {
 
 export const experienceData: ExperienceItem[] = [
   {
+    id: "makkmal-lead-dev",
+    role: "Technical Department Head & Lead Full-Stack Developer",
+    organization: "MAKKMAL (makkmal.com)",
+    period: "Production Platform",
+    type: "Full-Stack Engineering",
+    description:
+      "Led engineering and architecture for the end-to-end Next.js/React and Python/Flask e-commerce platform, authentication systems, and automated customer messaging.",
+    keyPoints: [
+      "Multi-provider OAuth (Google, Facebook, Amazon) with 6-digit email OTP fallback",
+      "Meta WhatsApp Cloud API order alerts and Hostinger transactional email workflows",
+      "End-to-end shipping and payment gateway integrations across Next.js and Flask",
+    ],
+  },
+  {
     id: "ai-applications-exp",
     role: "AI Applications",
     organization: "Hands-on Project Experience",
@@ -44,7 +58,7 @@ export const experienceData: ExperienceItem[] = [
     period: "Ongoing",
     type: "API Integrations",
     description:
-      "Experience integrating REST APIs, GitHub API, Bright Data API, Google Sheets API, Gmail API and LinkedIn API.",
+      "Experience integrating REST APIs, GitHub API, Bright Data API, Google Sheets API, Gmail API, and LinkedIn API.",
     keyPoints: [
       "Bright Data LinkedIn dataset API extraction and snapshot polling",
       "GitHub REST API integration retrieving commits, issues, file paths, and READMEs",

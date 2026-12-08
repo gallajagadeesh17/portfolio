@@ -2,17 +2,16 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { socialLinks } from "@/content/socials";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { getGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 const navItems = [
-  { label: "ABOUT", href: "#about" },
-  { label: "JOURNEY", href: "#journey" },
-  { label: "TOOLKIT", href: "#skills" },
-  { label: "WORK", href: "#work" },
-  { label: "EXPERIENCE", href: "#experience" },
-  { label: "CERTIFICATIONS", href: "#certifications" },
-  { label: "CONTACT", href: "#contact" },
+  { label: "About", href: "#about" },
+  { label: "Work", href: "#work" },
+  { label: "Toolkit", href: "#skills" },
+  { label: "Journey", href: "#journey" },
+  { label: "Experience", href: "#experience" },
+  { label: "Certifications", href: "#certifications" },
+  { label: "Contact", href: "#contact" },
 ];
 
 const sectionIds = navItems.map((item) => item.href.substring(1)).reverse();
@@ -22,7 +21,6 @@ export const Navbar: React.FC = () => {
   const [activeSection, setActiveSection] = useState("");
   const headerRef = useRef<HTMLElement | null>(null);
 
-  // Subtle one-time entrance animation
   useEffect(() => {
     if (prefersReducedMotion() || !headerRef.current) return;
     const { gsap } = getGSAP();
@@ -30,24 +28,21 @@ export const Navbar: React.FC = () => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headerRef.current,
-        { opacity: 0, y: -8 },
-        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }
+        { opacity: 0, y: -6 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }
       );
     }, headerRef);
 
     return () => ctx.revert();
   }, []);
 
-  // Optimized rAF-scheduled scroll detection
   useEffect(() => {
     let ticking = false;
     let rafId: number | null = null;
 
     const updateScroll = () => {
-      const isScrolled = window.scrollY > 50;
-      setScrolled(isScrolled);
+      setScrolled(window.scrollY >= 260);
 
-      // Active section detection
       let foundActiveSection = "";
       for (const sectionId of sectionIds) {
         const el = document.getElementById(sectionId);
@@ -85,58 +80,82 @@ export const Navbar: React.FC = () => {
   return (
     <header
       ref={headerRef}
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? "bg-background/85 backdrop-blur-md border-b border-white/10 shadow-2xl py-4"
-          : "bg-transparent py-6"
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ease-out pointer-events-none ${
+        scrolled ? "pt-3.5 px-4 sm:px-6" : "pt-0 px-0"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 flex items-center justify-between">
-        {/* Brand Logo */}
+      <div
+        className={`pointer-events-auto mx-auto flex items-center justify-between transition-all duration-300 ease-out ${
+          scrolled
+            ? "max-w-4xl rounded-full bg-[#121418]/90 text-[#F4F2EC] backdrop-blur-md border border-white/10 shadow-lg px-5 sm:px-6 py-2.5"
+            : "max-w-full rounded-none bg-white/90 text-[#0F1115] backdrop-blur-md border-b border-zinc-200/80 px-6 sm:px-10 py-4"
+        }`}
+      >
+        {/* Brand */}
         <a
           href="#hero"
-          className="font-mono text-sm font-extrabold tracking-widest text-primary hover:text-accent transition-colors"
+          className={`font-mono text-xs font-bold tracking-widest uppercase transition-colors shrink-0 ${
+            scrolled
+              ? "text-[#F4F2EC] hover:text-accent"
+              : "text-[#0F1115] hover:text-[#D97706]"
+          }`}
           data-cursor="open"
         >
           Galla Jagadeesh
         </a>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden xl:flex items-center gap-6 font-mono text-xs font-semibold text-primary-muted">
+        {/* Navigation Links */}
+        <nav
+          aria-label="Primary Navigation"
+          className={`hidden lg:flex items-center font-mono text-[11px] uppercase tracking-wider transition-all duration-300 ${
+            scrolled
+              ? "gap-4 xl:gap-5 text-primary-muted"
+              : "gap-5 xl:gap-7 text-zinc-600"
+          }`}
+        >
           {navItems.map((item) => {
             const isCurrent = activeSection === item.href.substring(1);
             return (
               <a
                 key={item.label}
                 href={item.href}
-                className={`relative transition-colors hover:text-primary ${
-                  isCurrent ? "text-accent font-bold" : ""
+                className={`relative py-1 transition-colors ${
+                  scrolled
+                    ? isCurrent
+                      ? "text-accent font-semibold"
+                      : "hover:text-[#F4F2EC]"
+                    : isCurrent
+                    ? "text-[#D97706] font-semibold"
+                    : "hover:text-[#0F1115]"
                 }`}
                 data-cursor="open"
               >
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute -bottom-1 left-0 right-0 h-0.5 bg-accent rounded-full origin-left transition-transform duration-300 ${
-                    isCurrent ? "scale-x-100" : "scale-x-0"
-                  }`}
+                  className={`absolute bottom-0 left-0 right-0 h-px origin-left transition-transform duration-300 ${
+                    scrolled ? "bg-accent" : "bg-[#D97706]"
+                  } ${isCurrent ? "scale-x-100" : "scale-x-0"}`}
                 />
               </a>
             );
           })}
         </nav>
 
-        {/* Resume Action CTA */}
-        <div className="flex items-center gap-3">
-          <MagneticButton
-            onClick={() => {
-              window.open(socialLinks.resume.url, "_blank");
-            }}
-            className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:-translate-y-0.5 text-xs font-mono text-primary uppercase tracking-wider transition-all"
-          >
-            RESUME ↓
-          </MagneticButton>
-        </div>
+        {/* Single Sharp Resume Action */}
+        <a
+          href={socialLinks.resume.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`shrink-0 border text-[11px] font-mono uppercase tracking-wider transition-colors ${
+            scrolled
+              ? "px-3.5 py-1.5 rounded-full border-white/15 hover:border-white/30 text-[#F4F2EC] hover:text-accent"
+              : "px-4 py-1.5 rounded-full border-zinc-300 hover:border-zinc-500 text-[#0F1115] hover:text-[#D97706]"
+          }`}
+          data-cursor="open"
+        >
+          RESUME ↓
+        </a>
       </div>
     </header>
   );

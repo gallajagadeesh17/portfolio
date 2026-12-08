@@ -1,3 +1,9 @@
+export type ProjectFilterCategory =
+  | "Full-Stack"
+  | "AI Agents"
+  | "Automation"
+  | "Machine Learning";
+
 export interface Project {
   id: string;
   number: string;
@@ -10,12 +16,41 @@ export interface Project {
   liveUrl?: string;
   image: string;
   category: string;
+  filterTags: ProjectFilterCategory[];
 }
 
 export const projectsData: Project[] = [
   {
-    id: "saarthi-ai",
+    id: "makkmal",
     number: "01",
+    title: "MAKKMAL",
+    subtitle: "End-to-End Full-Stack E-Commerce Platform",
+    shortDescription:
+      "Architected and built the end-to-end Next.js/React and Python/Flask e-commerce platform as Technical Department Head & Lead Full-Stack Developer, integrating multi-provider OAuth, WhatsApp order alerts, transactional emails, and shipping/payment flows.",
+    keyPoints: [
+      "Led technical architecture and full-stack delivery using Next.js/React on the frontend and Python/Flask APIs on the backend.",
+      "Implemented multi-provider OAuth (Google, Facebook, Amazon) with a 6-digit email OTP verification fallback.",
+      "Integrated Meta WhatsApp Cloud API for real-time order alerts and status notifications.",
+      "Built Hostinger transactional email workflows for account verification, order confirmations, and dispatch updates.",
+      "Connected shipping and payment gateway integrations for reliable end-to-end checkout and fulfillment.",
+    ],
+    technologies: [
+      "Next.js",
+      "React",
+      "Python",
+      "Flask",
+      "OAuth 2.0",
+      "WhatsApp Cloud API",
+      "Hostinger SMTP",
+    ],
+    liveUrl: "https://makkmal.com",
+    image: "/images/gallery/makkmall-ui-visual.png",
+    category: "Full-Stack Commerce",
+    filterTags: ["Full-Stack", "Automation"],
+  },
+  {
+    id: "saarthi-ai",
+    number: "02",
     title: "Saarthi-AI",
     subtitle: "AI Sales Intelligence Platform",
     shortDescription:
@@ -33,12 +68,13 @@ export const projectsData: Project[] = [
     liveUrl: "https://saarthi-ai-flame.vercel.app",
     image: "/images/projects/saarthi-ai.png",
     category: "AI & Full-Stack",
+    filterTags: ["Full-Stack", "AI Agents"],
   },
   {
     id: "linkedin-automation-ai",
-    number: "02",
+    number: "03",
     title: "LinkedIn Automation AI",
-    subtitle: "Human-in-the-Loop AI Content Automation",
+    subtitle: "Human-in-the-Loop AI Content Pipeline",
     shortDescription:
       "An n8n-based AI content automation workflow that converts user topics into structured LinkedIn posts using Google Gemini.",
     keyPoints: [
@@ -52,10 +88,11 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/gallajagadeesh17/Linkedin-Automation-AI",
     image: "/images/projects/linkedin-automation.png",
     category: "AI Workflow",
+    filterTags: ["AI Agents", "Automation"],
   },
   {
     id: "project-archaeologist",
-    number: "03",
+    number: "04",
     title: "Project Archaeologist",
     subtitle: "Multi-Agent GitHub Revival Analyzer",
     shortDescription:
@@ -70,10 +107,11 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/gallajagadeesh17/project-archaeologist-n8n",
     image: "/images/projects/project-archaeologist.png",
     category: "Multi-Agent Systems",
+    filterTags: ["AI Agents"],
   },
   {
     id: "linkedin-job-finder",
-    number: "04",
+    number: "05",
     title: "LinkedIn Job Finder Automation",
     subtitle: "Automated Job Sourcing Pipeline",
     shortDescription:
@@ -89,10 +127,11 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/gallajagadeesh17/LinkedIn-Job-Finder-Automation",
     image: "/images/projects/linkedin-job-finder.png",
     category: "Workflow Automation",
+    filterTags: ["Automation"],
   },
   {
     id: "ai-spam-email-detection",
-    number: "05",
+    number: "06",
     title: "AI Spam Email Detection System",
     subtitle: "Machine Learning Email Classifier",
     shortDescription:
@@ -109,5 +148,6 @@ export const projectsData: Project[] = [
     liveUrl: "https://spam-detector-mf42.onrender.com",
     image: "/images/projects/spam-detection.png",
     category: "Machine Learning",
+    filterTags: ["Machine Learning"],
   },
 ];
