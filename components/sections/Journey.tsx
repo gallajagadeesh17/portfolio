@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { journeyData } from "@/content/journey";
 import {
   getGSAP,
@@ -8,71 +8,63 @@ import {
   animateLineMaskReveal,
   animateDividerDraw,
 } from "@/lib/gsap";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, GraduationCap } from "lucide-react";
 
 export const Journey: React.FC = () => {
   const containerRef = useRef<HTMLElement | null>(null);
-  const linePathRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
+  const activeChapter = journeyData[activeIndex] ?? journeyData[0];
+
+  // Section entrance on scroll
   useEffect(() => {
     if (prefersReducedMotion() || !containerRef.current) return;
-    const { gsap, ScrollTrigger } = getGSAP();
+    const { gsap } = getGSAP();
 
     const ctx = gsap.context(() => {
       animateLineMaskReveal(containerRef.current!);
       animateDividerDraw(containerRef.current!);
 
-      if (linePathRef.current) {
-        gsap.fromTo(
-          linePathRef.current,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            transformOrigin: "top center",
-            ease: "none",
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top 65%",
-              end: "bottom 80%",
-              scrub: 0.5,
-            },
-          }
-        );
-      }
-
-      const nodes = containerRef.current?.querySelectorAll("[data-journey-node]");
-      nodes?.forEach((node) => {
-        gsap.fromTo(
-          node,
-          { opacity: 0.35, y: 14 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: node,
-              start: "top 82%",
-              once: true,
-              toggleActions: "play none none none",
-            },
-          }
-        );
-
-        ScrollTrigger.create({
-          trigger: node,
-          start: "top 75%",
-          end: "bottom 25%",
-          onEnter: () => node.classList.add("journey-active"),
-          onLeave: () => node.classList.remove("journey-active"),
-          onEnterBack: () => node.classList.add("journey-active"),
-          onLeaveBack: () => node.classList.remove("journey-active"),
-        });
-      });
+      gsap.fromTo(
+        "[data-journey-reveal]",
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top 82%",
+            once: true,
+            toggleActions: "play none none none",
+          },
+        }
+      );
     }, containerRef);
 
     return () => ctx.revert();
   }, []);
+
+  // Smooth GSAP transition on chapter switch
+  useEffect(() => {
+    if (prefersReducedMotion() || !stageRef.current) return;
+    const { gsap } = getGSAP();
+
+    gsap.fromTo(
+      stageRef.current,
+      { opacity: 0, y: 14 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.45,
+        ease: "power2.out",
+        overwrite: "auto",
+      }
+    );
+  }, [activeChapter.id]);
 
   return (
     <section
@@ -81,13 +73,13 @@ export const Journey: React.FC = () => {
       className="bg-[#0A0B0D] text-primary py-24 sm:py-32 px-6 sm:px-8 max-w-7xl mx-auto z-10 relative"
     >
       {/* Header */}
-      <div className="mb-14 sm:mb-16">
+      <div className="mb-10 sm:mb-12">
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs mb-3">
           <span className="font-bold text-[#F59E0B] tracking-widest uppercase">
             04 / JOURNEY
           </span>
           <span className="text-primary-muted uppercase tracking-widest">
-            EDUCATION &amp; FOUNDATION
+            GANPAT UNIVERSITY · 2023 — 2027
           </span>
         </div>
 
@@ -103,61 +95,122 @@ export const Journey: React.FC = () => {
         </h2>
 
         <p className="text-sm sm:text-base text-primary-muted mt-3 max-w-2xl leading-relaxed">
-          Academic foundations combined with hands-on AI application, LLM workflow, and automation engineering.
+          Academic foundations in Computer Engineering (Artificial Intelligence) at Ganpat University paired with applied systems engineering.
         </p>
 
-        <div
-          data-reveal-divider
-          className="w-full h-px bg-white/10 mt-8"
-        />
+        <div data-reveal-divider className="w-full h-px bg-white/10 mt-8" />
       </div>
 
-      {/* Scrubbed Vertical Timeline */}
-      <div className="relative border-l border-white/10 ml-3 sm:ml-6 pl-6 sm:pl-10 space-y-14 sm:space-y-16">
-        <div
-          ref={linePathRef}
-          className="absolute top-0 bottom-0 -left-px w-0.5 bg-[#F59E0B] z-0"
-        />
-
-        {journeyData.map((item) => (
-          <div
-            key={item.id}
-            data-journey-node
-            className="relative opacity-100 group pb-10 border-b border-white/10 last:border-b-0 last:pb-0"
-          >
-            <div className="absolute -left-[31px] sm:-left-[47px] top-1.5 w-3.5 h-3.5 rounded-full bg-[#0A0B0D] border-2 border-white/30 group-[.journey-active]:border-[#F59E0B] group-[.journey-active]:bg-[#F59E0B] transition-colors duration-200" />
-
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2 font-mono text-xs">
-              <span className="font-bold text-[#F59E0B]">{item.year}</span>
-              <span className="text-primary-muted uppercase tracking-widest text-[11px]">
-                {item.type}
-              </span>
-            </div>
-
-            <h3 className="text-xl sm:text-2xl font-bold text-primary mb-1">
-              {item.title}
-            </h3>
-            <p className="text-xs font-mono text-primary-muted mb-4">
-              {item.organization}
-            </p>
-
-            <p className="text-sm sm:text-base text-primary-muted max-w-3xl mb-5 leading-relaxed">
-              {item.description}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-3xl">
-              {item.highlights.map((h, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-2 text-xs text-primary-muted"
-                >
-                  <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B] shrink-0 mt-0.5" />
-                  <span>{h}</span>
+      {/* Horizontal Chapter Selector */}
+      <div
+        data-journey-reveal
+        role="tablist"
+        aria-label="Journey chapters"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10"
+      >
+        {journeyData.map((item, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveIndex(idx)}
+              className={`text-left p-4 sm:p-5 rounded-xl border transition-colors duration-200 flex items-center justify-between gap-4 ${
+                isActive
+                  ? "bg-[#121418] border-[#F59E0B]/60 text-primary"
+                  : "bg-transparent border-white/10 text-primary-muted hover:border-white/25 hover:text-primary"
+              }`}
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 font-mono text-[11px] mb-1">
+                  <span
+                    className={`font-bold ${
+                      isActive ? "text-[#F59E0B]" : "text-primary-muted"
+                    }`}
+                  >
+                    CHAPTER 0{idx + 1}
+                  </span>
+                  <span className="text-white/20">•</span>
+                  <span>{item.year}</span>
                 </div>
-              ))}
+                <p className="text-sm sm:text-base font-bold truncate">
+                  {item.organization}
+                </p>
+                <p className="font-mono text-xs text-primary-muted truncate mt-0.5">
+                  {item.title}
+                </p>
+              </div>
+
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  isActive ? "bg-[#F59E0B]" : "bg-white/15"
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Split Editorial Stage */}
+      <div
+        data-journey-reveal
+        className="rounded-2xl bg-[#121418] border border-white/10 p-6 sm:p-8 lg:p-10"
+      >
+        <div
+          ref={stageRef}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start will-change-transform"
+        >
+          {/* Left Column: Oversized Chapter Number, Badge, Title & Summary (5 Cols) */}
+          <div className="lg:col-span-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-3 mb-5">
+                <span className="font-mono text-5xl sm:text-6xl font-extrabold text-[#F59E0B]/90 leading-none">
+                  0{activeIndex + 1}
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#0A0B0D] border border-white/10 font-mono text-[11px] uppercase tracking-wider text-primary-muted">
+                  <GraduationCap className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  {activeChapter.type} · {activeChapter.year}
+                </span>
+              </div>
+
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight leading-snug mb-2">
+                {activeChapter.title}
+              </h3>
+
+              <p className="font-mono text-xs text-[#F59E0B] uppercase tracking-wider mb-4">
+                {activeChapter.organization}
+              </p>
+
+              <p className="text-sm sm:text-base text-primary-muted leading-relaxed">
+                {activeChapter.description}
+              </p>
             </div>
           </div>
-        ))}
+
+          {/* Right Column: Structured Highlight Rows (7 Cols) */}
+          <div className="lg:col-span-7 space-y-3">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-primary-muted mb-3">
+              Core Focus Areas &amp; Engineering Outcomes
+            </p>
+
+            {activeChapter.highlights.map((highlight, hIdx) => (
+              <div
+                key={highlight}
+                className="p-4 sm:p-5 rounded-xl bg-[#0A0B0D] border border-white/10 hover:border-amber-500/40 transition-colors duration-200 flex items-start gap-4"
+              >
+                <span className="font-mono text-xs font-bold text-[#F59E0B] pt-0.5 shrink-0">
+                  0{hIdx + 1}
+                </span>
+                <p className="text-sm text-primary leading-relaxed flex-1">
+                  {highlight}
+                </p>
+                <ArrowRight className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -61,8 +61,7 @@ export const Footer: React.FC = () => {
           type="button"
           onClick={scrollToTop}
           aria-label="Back to top"
-          className="px-3 py-1.5 rounded-md border border-white/10 hover:border-white/25 text-primary transition-colors inline-flex items-center gap-1.5 font-semibold"
-          data-cursor="expand"
+          className="px-3 py-1.5 rounded-md border border-white/10 hover:border-amber-500/50 text-primary transition-colors inline-flex items-center gap-1.5 font-semibold"
         >
           <span>TOP</span>
           <ArrowUp className="w-3.5 h-3.5 text-[#F59E0B]" />

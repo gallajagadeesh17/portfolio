@@ -35,7 +35,7 @@ export const certificationsData: Certification[] = [
   },
   {
     id: "tcs-ion-career-edge-2025",
-    title: "TCS iON Career Edge: Young Professional",
+    title: "TCS ION Career Edge: Young Professional",
     issuer: "Tata",
     date: "2025",
     skillsVerified: [

@@ -10,17 +10,17 @@ export interface ExperienceItem {
 
 export const experienceData: ExperienceItem[] = [
   {
-    id: "makkmal-lead-dev",
-    role: "Technical Department Head & Lead Full-Stack Developer",
+    id: "makkmal-freelance-dev",
+    role: "Freelance Full-Stack Developer",
     organization: "MAKKMAL (makkmal.com)",
-    period: "Production Platform",
-    type: "Full-Stack Engineering",
+    period: "Jul 2026 — Present",
+    type: "Production E-Commerce",
     description:
-      "Led engineering and architecture for the end-to-end Next.js/React and Python/Flask e-commerce platform, authentication systems, and automated customer messaging.",
+      "Building and maintaining end-to-end e-commerce workflows across authentication, cart, checkout, payments, order management, admin, and frontend/backend/database/API improvements.",
     keyPoints: [
-      "Multi-provider OAuth (Google, Facebook, Amazon) with 6-digit email OTP fallback",
-      "Meta WhatsApp Cloud API order alerts and Hostinger transactional email workflows",
-      "End-to-end shipping and payment gateway integrations across Next.js and Flask",
+      "Delivered multi-provider OAuth (Google, Facebook, Amazon) with 6-digit email OTP fallback and session management",
+      "Built cart, checkout, payment, order management, and admin workflows across Next.js/React and Python/Flask",
+      "Integrated Meta WhatsApp Cloud API order alerts, Hostinger transactional emails, and database/API optimizations",
     ],
   },
   {
@@ -34,7 +34,7 @@ export const experienceData: ExperienceItem[] = [
     keyPoints: [
       "Saarthi-AI sales intelligence platform for automated pre-meeting briefings",
       "AI Spam Email Detection system using TF-IDF and Multinomial Naive Bayes",
-      "Prompt engineering and RAG-assisted contextual insights generation",
+      "Prompt engineering and multi-source live research synthesis",
     ],
   },
   {

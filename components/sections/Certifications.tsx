@@ -24,11 +24,11 @@ export const Certifications: React.FC = () => {
       if (rows?.length) {
         gsap.fromTo(
           rows,
-          { y: 20, opacity: 0 },
+          { y: 22, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.55,
+            duration: 0.6,
             stagger: 0.08,
             ease: "power3.out",
             scrollTrigger: {
@@ -80,43 +80,52 @@ export const Certifications: React.FC = () => {
 
           <div
             data-reveal-divider
-            className="w-full h-px bg-zinc-200 mt-8"
+            className="w-full h-px bg-zinc-300 mt-8"
           />
         </div>
 
-        {/* Clean Editorial Rows */}
+        {/* Clean Editorial Rows with Drawing Dividers, Hover Lift (-4px), & Left Amber Accent Bar */}
         <div className="flex flex-col">
           {certificationsData.map((cert, idx) => (
-            <div
-              key={cert.id}
-              data-cert-row
-              className="py-7 sm:py-8 border-b border-zinc-200 hover:border-zinc-400 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-8 group transition-colors duration-200"
-            >
-              <div className="flex items-start sm:items-center gap-5 sm:gap-8 min-w-0">
-                <span className="font-mono text-xs sm:text-sm font-bold text-[#D97706] shrink-0 pt-1 sm:pt-0">
-                  0{idx + 1}
-                </span>
+            <div key={cert.id} data-cert-row className="group relative">
+              <div className="relative pl-4 sm:pl-6 py-7 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-8 transition-transform duration-300 ease-out group-hover:-translate-y-1">
+                {/* Animated Amber Accent Bar on Left Edge */}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-5 bottom-5 w-0.5 bg-[#D97706] scale-y-0 group-hover:scale-y-100 origin-top transition-transform duration-300 ease-out"
+                />
 
-                <div className="min-w-0">
-                  <h3 className="text-lg sm:text-2xl font-bold text-[#0F1115] group-hover:text-[#D97706] transition-colors duration-200 leading-snug break-words">
-                    {cert.title}
-                  </h3>
-                  <p className="font-mono text-xs text-zinc-600 mt-1">
-                    {cert.issuer} · {cert.date}
-                  </p>
+                <div className="flex items-start sm:items-center gap-5 sm:gap-8 min-w-0">
+                  <span className="font-mono text-xs sm:text-sm font-bold text-[#D97706] shrink-0 pt-1 sm:pt-0">
+                    0{idx + 1}
+                  </span>
+
+                  <div className="min-w-0">
+                    <h3 className="text-lg sm:text-2xl font-bold text-[#0F1115] group-hover:text-[#D97706] transition-colors duration-200 leading-snug break-words">
+                      {cert.title}
+                    </h3>
+                    <p className="font-mono text-xs text-zinc-600 mt-1">
+                      {cert.issuer} · {cert.date}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 md:justify-end shrink-0 pl-9 sm:pl-12 md:pl-0">
+                  {cert.skillsVerified.map((skill) => (
+                    <span
+                      key={skill}
+                      className="px-2.5 py-1 rounded-md bg-white border border-zinc-200 group-hover:border-amber-500/40 transition-colors text-[11px] font-mono text-zinc-700"
+                    >
+                      {skill}
+                    </span>
+                  ))}
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 md:justify-end shrink-0 pl-9 sm:pl-12 md:pl-0">
-                {cert.skillsVerified.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-2.5 py-1 rounded-md bg-white border border-zinc-200 text-[11px] font-mono text-zinc-700"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
+              <div
+                data-reveal-divider
+                className="w-full h-px bg-zinc-200 group-hover:bg-zinc-300 transition-colors"
+              />
             </div>
           ))}
         </div>
