@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { journeyData } from "@/content/journey";
 import {
   getGSAP,
@@ -8,210 +8,215 @@ import {
   animateLineMaskReveal,
   animateDividerDraw,
 } from "@/lib/gsap";
-import { ArrowRight, GraduationCap } from "lucide-react";
 
-export const Journey: React.FC = () => {
-  const containerRef = useRef<HTMLElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+export function Journey() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeId, setActiveId] = useState<string>(
+    journeyData[1]?.id ?? journeyData[0].id
+  );
 
-  const activeChapter = journeyData[activeIndex] ?? journeyData[0];
+  const academicItem = journeyData[0];
+  const milestoneItems = journeyData.slice(1);
 
-  // Section entrance on scroll
   useEffect(() => {
-    if (prefersReducedMotion() || !containerRef.current) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
     const { gsap } = getGSAP();
+    const reduced = prefersReducedMotion();
 
     const ctx = gsap.context(() => {
-      animateLineMaskReveal(containerRef.current!);
-      animateDividerDraw(containerRef.current!);
+      animateLineMaskReveal(section);
+      animateDividerDraw(section, "[data-journey-divider]");
 
-      gsap.fromTo(
-        "[data-journey-reveal]",
-        { y: 20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 82%",
-            once: true,
-            toggleActions: "play none none none",
-          },
-        }
-      );
-    }, containerRef);
+      if (reduced) return;
+
+      const cards = section.querySelectorAll("[data-journey-card]");
+      if (cards.length > 0) {
+        gsap.fromTo(
+          cards,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 75%",
+              once: true,
+            },
+          }
+        );
+      }
+    }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
-  // Smooth GSAP transition on chapter switch
-  useEffect(() => {
-    if (prefersReducedMotion() || !stageRef.current) return;
-    const { gsap } = getGSAP();
-
-    gsap.fromTo(
-      stageRef.current,
-      { opacity: 0, y: 14 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.45,
-        ease: "power2.out",
-        overwrite: "auto",
-      }
-    );
-  }, [activeChapter.id]);
-
   return (
     <section
       id="journey"
-      ref={containerRef}
-      className="bg-[#0A0B0D] text-primary py-24 sm:py-32 px-6 sm:px-8 max-w-7xl mx-auto z-10 relative"
+      ref={sectionRef}
+      className="bg-white border-y border-zinc-200 text-[#0F1115] py-20 lg:py-28"
     >
-      {/* Header */}
-      <div className="mb-10 sm:mb-12">
-        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs mb-3">
-          <span className="font-bold text-[#F59E0B] tracking-widest uppercase">
+      <div className="max-w-[1200px] mx-auto px-6 sm:px-10 lg:px-12">
+        {/* Editorial Header */}
+        <div>
+          <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#D97706] mb-3">
             04 / JOURNEY
-          </span>
-          <span className="text-primary-muted uppercase tracking-widest">
-            GANPAT UNIVERSITY · 2023 — 2027
-          </span>
-        </div>
-
-        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-primary tracking-tight leading-tight mt-1">
-          <span className="block overflow-hidden">
-            <span data-reveal-line className="block will-change-transform">
-              Learning by{" "}
-              <span className="font-serif italic font-normal text-[#F59E0B]">
-                building.
-              </span>
-            </span>
-          </span>
-        </h2>
-
-        <p className="text-sm sm:text-base text-primary-muted mt-3 max-w-2xl leading-relaxed">
-          Academic foundations in Computer Engineering (Artificial Intelligence) at Ganpat University paired with applied systems engineering.
-        </p>
-
-        <div data-reveal-divider className="w-full h-px bg-white/10 mt-8" />
-      </div>
-
-      {/* Horizontal Chapter Selector */}
-      <div
-        data-journey-reveal
-        role="tablist"
-        aria-label="Journey chapters"
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10"
-      >
-        {journeyData.map((item, idx) => {
-          const isActive = idx === activeIndex;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActiveIndex(idx)}
-              className={`text-left p-4 sm:p-5 rounded-xl border transition-colors duration-200 flex items-center justify-between gap-4 ${
-                isActive
-                  ? "bg-[#121418] border-[#F59E0B]/60 text-primary"
-                  : "bg-transparent border-white/10 text-primary-muted hover:border-white/25 hover:text-primary"
-              }`}
+          </p>
+          <div className="overflow-hidden">
+            <h2
+              data-reveal-line
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-[#0F1115]"
             >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 font-mono text-[11px] mb-1">
-                  <span
-                    className={`font-bold ${
-                      isActive ? "text-[#F59E0B]" : "text-primary-muted"
-                    }`}
-                  >
-                    CHAPTER 0{idx + 1}
-                  </span>
-                  <span className="text-white/20">•</span>
-                  <span>{item.year}</span>
-                </div>
-                <p className="text-sm sm:text-base font-bold truncate">
-                  {item.organization}
-                </p>
-                <p className="font-mono text-xs text-primary-muted truncate mt-0.5">
-                  {item.title}
-                </p>
-              </div>
-
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  isActive ? "bg-[#F59E0B]" : "bg-white/15"
-                }`}
-              />
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Split Editorial Stage */}
-      <div
-        data-journey-reveal
-        className="rounded-2xl bg-[#121418] border border-white/10 p-6 sm:p-8 lg:p-10"
-      >
-        <div
-          ref={stageRef}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start will-change-transform"
-        >
-          {/* Left Column: Oversized Chapter Number, Badge, Title & Summary (5 Cols) */}
-          <div className="lg:col-span-5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <span className="font-mono text-5xl sm:text-6xl font-extrabold text-[#F59E0B]/90 leading-none">
-                  0{activeIndex + 1}
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#0A0B0D] border border-white/10 font-mono text-[11px] uppercase tracking-wider text-primary-muted">
-                  <GraduationCap className="w-3.5 h-3.5 text-[#F59E0B]" />
-                  {activeChapter.type} · {activeChapter.year}
-                </span>
-              </div>
-
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight leading-snug mb-2">
-                {activeChapter.title}
-              </h3>
-
-              <p className="font-mono text-xs text-[#F59E0B] uppercase tracking-wider mb-4">
-                {activeChapter.organization}
-              </p>
-
-              <p className="text-sm sm:text-base text-primary-muted leading-relaxed">
-                {activeChapter.description}
-              </p>
-            </div>
+              Engineering foundation &amp; applied trajectory.
+            </h2>
           </div>
 
-          {/* Right Column: Structured Highlight Rows (7 Cols) */}
-          <div className="lg:col-span-7 space-y-3">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-primary-muted mb-3">
-              Core Focus Areas &amp; Engineering Outcomes
-            </p>
+          <div
+            data-journey-divider
+            className="h-px w-full bg-zinc-200 mt-8 origin-left"
+          />
+        </div>
 
-            {activeChapter.highlights.map((highlight, hIdx) => (
-              <div
-                key={highlight}
-                className="p-4 sm:p-5 rounded-xl bg-[#0A0B0D] border border-white/10 hover:border-amber-500/40 transition-colors duration-200 flex items-start gap-4"
-              >
-                <span className="font-mono text-xs font-bold text-[#F59E0B] pt-0.5 shrink-0">
-                  0{hIdx + 1}
+        {/* Asymmetrical Bento & Expandable Focus Layout */}
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Left Feature Block: Academic Track */}
+          <article
+            data-journey-card
+            className="lg:col-span-5 bg-[#F8F7F4] border border-zinc-200 rounded-2xl p-8 flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <span className="font-mono text-xs tracking-widest uppercase text-[#D97706]">
+                  01 · ACADEMIC TRACK
                 </span>
-                <p className="text-sm text-primary leading-relaxed flex-1">
-                  {highlight}
-                </p>
-                <ArrowRight className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-zinc-700">
+                  {academicItem.year}
+                </span>
               </div>
-            ))}
+
+              <h3 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight leading-snug text-[#0F1115]">
+                {academicItem.title}
+              </h3>
+
+              <p className="mt-2 font-mono text-xs text-zinc-500">
+                {academicItem.organization}
+              </p>
+
+              <p className="mt-4 text-sm sm:text-base text-zinc-600 leading-relaxed">
+                {academicItem.description}
+              </p>
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-zinc-200/80">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-3">
+                Core Coursework
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {academicItem.highlights.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-2 bg-white border border-zinc-200 px-3 py-1.5 rounded-lg text-xs font-medium text-[#0F1115]"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0" />
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </article>
+
+          {/* Right Interactive Stack */}
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            {milestoneItems.map((item, idx) => {
+              const isExpanded = activeId === item.id;
+              const numLabel = String(idx + 2).padStart(2, "0");
+
+              return (
+                <article
+                  key={item.id}
+                  data-journey-card
+                  onMouseEnter={() => setActiveId(item.id)}
+                  onClick={() => setActiveId(item.id)}
+                  className={`rounded-2xl border p-6 sm:p-7 transition-colors duration-300 cursor-pointer ${
+                    isExpanded
+                      ? "border-amber-500/60 bg-[#F8F7F4]"
+                      : "border-zinc-200 bg-white hover:border-zinc-300"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-baseline gap-3.5">
+                      <span
+                        className={`font-mono text-sm font-semibold transition-colors duration-200 ${
+                          isExpanded ? "text-[#D97706]" : "text-zinc-400"
+                        }`}
+                      >
+                        {numLabel}
+                      </span>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2.5 mb-1">
+                          <span className="font-mono text-[11px] uppercase tracking-wider text-[#D97706]">
+                            {item.type}
+                          </span>
+                          <span className="text-zinc-300">·</span>
+                          <span className="font-mono text-[11px] text-zinc-500">
+                            {item.year}
+                          </span>
+                        </div>
+                        <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0F1115]">
+                          {item.title}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <span
+                      aria-hidden="true"
+                      className={`font-mono text-xs px-2.5 py-1 rounded-full border shrink-0 transition-colors duration-200 ${
+                        isExpanded
+                          ? "border-amber-500/40 bg-white text-[#D97706]"
+                          : "border-zinc-200 text-zinc-500"
+                      }`}
+                    >
+                      {isExpanded ? "ACTIVE" : "INSPECT"}
+                    </span>
+                  </div>
+
+                  {/* Smooth Expandable Details */}
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                      isExpanded
+                        ? "grid-rows-[1fr] opacity-100 mt-4"
+                        : "grid-rows-[0fr] opacity-0 mt-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
+                        {item.description}
+                      </p>
+
+                      <ul className="mt-4 pt-4 border-t border-zinc-200/80 space-y-2">
+                        {item.highlights.map((highlight) => (
+                          <li
+                            key={highlight}
+                            className="flex items-start gap-2.5 text-sm text-[#0F1115]"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] mt-2 shrink-0" />
+                            <span>{highlight}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </div>
     </section>
   );
-};
+}

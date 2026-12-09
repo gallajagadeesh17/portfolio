@@ -3,12 +3,11 @@
 import React from "react";
 import { socialLinks } from "@/content/socials";
 import { scrollToTop } from "@/lib/gsap";
-import { ArrowUp } from "lucide-react";
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="w-full border-t border-white/10 bg-[#0A0B0D] py-8 px-6 sm:px-10 z-10 relative">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-primary-muted">
+    <footer className="w-full border-t border-white/10 bg-[#0A0B0D] py-8 text-[#A1A1AA] relative z-10">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
         <div className="flex items-center gap-2.5 tracking-widest uppercase">
           <a
             href="#hero"
@@ -16,7 +15,7 @@ export const Footer: React.FC = () => {
               e.preventDefault();
               scrollToTop();
             }}
-            className="font-bold text-primary hover:text-[#F59E0B] transition-colors"
+            className="font-semibold text-[#F4F4F5] hover:text-[#F59E0B] transition-colors"
           >
             GALLA JAGADEESH
           </a>
@@ -24,12 +23,12 @@ export const Footer: React.FC = () => {
           <span>© 2026</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-6">
           <a
             href={socialLinks.github.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-primary transition-colors"
+            className="hover:text-[#F4F4F5] transition-colors"
           >
             GitHub
           </a>
@@ -37,13 +36,13 @@ export const Footer: React.FC = () => {
             href={socialLinks.linkedin.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-primary transition-colors"
+            className="hover:text-[#F4F4F5] transition-colors"
           >
             LinkedIn
           </a>
           <a
             href={socialLinks.email.url}
-            className="hover:text-primary transition-colors"
+            className="hover:text-[#F4F4F5] transition-colors"
           >
             Email
           </a>
@@ -51,7 +50,7 @@ export const Footer: React.FC = () => {
             href={socialLinks.resume.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-primary transition-colors"
+            className="hover:text-[#F4F4F5] transition-colors"
           >
             Resume
           </a>
@@ -61,10 +60,9 @@ export const Footer: React.FC = () => {
           type="button"
           onClick={scrollToTop}
           aria-label="Back to top"
-          className="px-3 py-1.5 rounded-md border border-white/10 hover:border-amber-500/50 text-primary transition-colors inline-flex items-center gap-1.5 font-semibold"
+          className="px-3.5 py-1.5 rounded-lg border border-white/10 hover:border-[#F59E0B]/50 text-[#F4F4F5] hover:text-[#F59E0B] transition-colors uppercase tracking-wider font-semibold"
         >
-          <span>TOP</span>
-          <ArrowUp className="w-3.5 h-3.5 text-[#F59E0B]" />
+          BACK TO TOP ↑
         </button>
       </div>
     </footer>

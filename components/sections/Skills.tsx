@@ -1,315 +1,318 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { skillsData, SkillDomainFilter, SkillItem } from "@/content/skills";
+import { useEffect, useRef, useState } from "react";
+import { skillsData } from "@/content/skills";
 import {
   getGSAP,
   prefersReducedMotion,
   animateLineMaskReveal,
-  animateDividerDraw,
 } from "@/lib/gsap";
-import { Search, X, Sparkles } from "lucide-react";
 
-type FilterOption = "All" | SkillDomainFilter;
+const DOMAIN_PROOF: Record<string, string> = {
+  "ai-workflow-automation":
+    "Saarthi-AI · LinkedIn Automation AI · Project Archaeologist · LinkedIn Job Finder · AI Spam Email Detection",
+  "web-full-stack":
+    "MAKKMAL · Saarthi-AI · Project Archaeologist · AI Spam Email Detection",
+  "apis-data-dev-tools":
+    "MAKKMAL · Saarthi-AI · LinkedIn Automation AI · Project Archaeologist · LinkedIn Job Finder",
+  "product-documentation":
+    "MAKKMAL · Saarthi-AI · LinkedIn Automation AI · Project Archaeologist",
+};
 
-const filterOptions: FilterOption[] = [
-  "All",
-  "AI & Automation",
-  "Web & Full-Stack",
-  "APIs & Data",
-  "Product & Docs",
-];
+export function Skills() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const progressLineRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
-export const Skills: React.FC = () => {
-  const containerRef = useRef<HTMLElement | null>(null);
-  const usageStripRef = useRef<HTMLDivElement | null>(null);
-  const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedSkill, setSelectedSkill] = useState<SkillItem>(
-    skillsData[0].skillDetails[0]
-  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const activeDomain = skillsData[activeIndex] ?? skillsData[0];
 
-  const visibleCategories = skillsData
-    .filter(
-      (cat) => activeFilter === "All" || cat.filterLabel === activeFilter
-    )
-    .map((cat) => ({
-      ...cat,
-      matchedDetails: normalizedQuery
-        ? cat.skillDetails.filter((item) =>
-            item.name.toLowerCase().includes(normalizedQuery)
-          )
-        : cat.skillDetails,
-    }))
-    .filter((cat) => cat.matchedDetails.length > 0);
-
-  const activeSkillsCount = visibleCategories.reduce(
-    (acc, cat) => acc + cat.matchedDetails.length,
-    0
-  );
-
-  // Staggered GSAP ScrollTrigger entrance for headers, blocks, and skill pills
   useEffect(() => {
-    if (prefersReducedMotion() || !containerRef.current) return;
-    const { gsap } = getGSAP();
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const { gsap, ScrollTrigger } = getGSAP();
+    const reduced = prefersReducedMotion();
+    setReducedMotion(reduced);
 
     const ctx = gsap.context(() => {
-      animateLineMaskReveal(containerRef.current!);
-      animateDividerDraw(containerRef.current!);
+      animateLineMaskReveal(section);
 
-      gsap.fromTo(
-        "[data-skill-block]",
-        { y: 24, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 80%",
-            once: true,
-            toggleActions: "play none none none",
-          },
+      if (reduced) {
+        if (progressLineRef.current) {
+          gsap.set(progressLineRef.current, { scaleX: 1 });
         }
-      );
+        return;
+      }
 
-      gsap.fromTo(
-        "[data-skill-pill]",
-        { scale: 0.92, y: 16, opacity: 0 },
-        {
-          scale: 1,
-          y: 0,
-          opacity: 1,
-          duration: 0.45,
-          stagger: 0.025,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 75%",
-            once: true,
-            toggleActions: "play none none none",
-          },
+      const mm = gsap.matchMedia();
+
+      mm.add("(min-width: 1024px)", () => {
+        const viewport = viewportRef.current;
+        const track = trackRef.current;
+        if (!viewport || !track) return;
+
+        if (progressLineRef.current) {
+          gsap.set(progressLineRef.current, { scaleX: 0 });
         }
-      );
-    }, containerRef);
+
+        const getScrollDistance = () =>
+          Math.max(0, track.scrollWidth - viewport.clientWidth);
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "+=220%",
+            pin: true,
+            scrub: 0.7,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const nextIdx = Math.min(
+                skillsData.length - 1,
+                Math.floor(self.progress * skillsData.length)
+              );
+              setActiveIndex((prev) => (prev !== nextIdx ? nextIdx : prev));
+            },
+          },
+        });
+
+        tl.to(
+          track,
+          {
+            x: () => -getScrollDistance(),
+            ease: "none",
+            duration: 1,
+          },
+          0
+        );
+
+        if (progressLineRef.current) {
+          tl.to(
+            progressLineRef.current,
+            {
+              scaleX: 1,
+              ease: "none",
+              duration: 1,
+            },
+            0
+          );
+        }
+
+        return () => {
+          tl.kill();
+        };
+      });
+
+      mm.add("(max-width: 1023px)", () => {
+        const mobileBlocks = section.querySelectorAll("[data-mobile-domain]");
+        if (mobileBlocks.length > 0) {
+          gsap.fromTo(
+            mobileBlocks,
+            { y: 24, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.6,
+              stagger: 0.08,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 80%",
+                once: true,
+              },
+            }
+          );
+        }
+      });
+
+      return () => {
+        mm.revert();
+        ScrollTrigger.refresh();
+      };
+    }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
-  // Animate Live Usage Strip on skill hover/click
-  useEffect(() => {
-    if (prefersReducedMotion() || !usageStripRef.current) return;
-    const { gsap } = getGSAP();
-    gsap.fromTo(
-      usageStripRef.current,
-      { opacity: 0.4, y: 4 },
-      { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }
-    );
-  }, [selectedSkill.name]);
-
-  useEffect(() => {
-    const { ScrollTrigger } = getGSAP();
-    requestAnimationFrame(() => ScrollTrigger.refresh());
-  }, [activeFilter, normalizedQuery]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--sx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--sy", `${e.clientY - rect.top}px`);
-  };
-
   return (
     <section
       id="skills"
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      className="group/skills bg-[#F8F7F4] text-[#0F1115] border-y border-zinc-300 py-24 sm:py-32 relative z-10 overflow-hidden"
+      ref={sectionRef}
+      className={`bg-white border-y border-zinc-200 text-[#0F1115] py-12 ${
+        reducedMotion
+          ? "lg:py-20"
+          : "lg:h-screen lg:flex lg:flex-col lg:justify-between lg:py-10 overflow-hidden"
+      }`}
     >
-      {/* Subtle Warm Cursor Spotlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 group-hover/skills:opacity-100 transition-opacity duration-300"
-        style={{
-          background:
-            "radial-gradient(520px circle at var(--sx, 50%) var(--sy, 50%), rgba(217, 119, 6, 0.06), transparent 70%)",
-        }}
-      />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8">
-        {/* Editorial Header */}
-        <div className="mb-8 sm:mb-10">
-          <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs mb-3">
-            <span className="font-bold text-[#D97706] tracking-widest uppercase">
+      {/* Compact Top Header Bar */}
+      <div className="max-w-[1200px] mx-auto w-full px-6 sm:px-10 lg:px-12 shrink-0">
+        <div className="flex items-end justify-between gap-6">
+          <div>
+            <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#D97706] mb-2.5">
               03 / TOOLKIT
-            </span>
-            <span className="text-zinc-500 uppercase tracking-widest">
-              {visibleCategories.length} GROUPS · {activeSkillsCount} SKILLS
-            </span>
+            </p>
+            <div className="overflow-hidden">
+              <h2
+                data-reveal-line
+                className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-[1.1] text-[#0F1115]"
+              >
+                Capabilities engineered for real workflows.
+              </h2>
+            </div>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#0F1115] tracking-tight leading-tight mt-1">
-            <span className="block overflow-hidden">
-              <span data-reveal-line className="block will-change-transform">
-                Technical stack &amp; product{" "}
-                <span className="font-serif italic font-normal text-[#D97706]">
-                  capabilities.
-                </span>
-              </span>
+          <div className="hidden lg:flex items-baseline gap-1 font-mono text-sm shrink-0">
+            <span className="text-[#D97706] font-semibold">
+              {activeDomain.number}
             </span>
-          </h2>
+            <span className="text-zinc-400">/</span>
+            <span className="text-zinc-500">0{skillsData.length}</span>
+          </div>
+        </div>
 
+        {/* Scrubbed Horizontal Progress Rule */}
+        <div className="relative h-px w-full bg-zinc-200 mt-5 overflow-hidden">
           <div
-            data-reveal-divider
-            className="w-full h-px bg-zinc-300 mt-8"
+            ref={progressLineRef}
+            className="absolute inset-y-0 left-0 w-full bg-[#D97706] origin-left"
           />
         </div>
+      </div>
 
-        {/* Live Usage Strip ("Where I Used This") */}
+      {/* Desktop Full-Width Horizontal Scroll Reel (>= 1024px) */}
+      {!reducedMotion && (
         <div
-          ref={usageStripRef}
-          className="mb-8 p-4 sm:p-5 rounded-xl bg-white border border-zinc-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200"
+          ref={viewportRef}
+          className="hidden lg:flex flex-1 items-center w-full overflow-hidden min-h-0"
         >
-          <div className="flex items-start sm:items-center gap-3 min-w-0">
-            <Sparkles className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5 sm:mt-0" />
-            <p className="font-mono text-xs sm:text-sm text-[#0F1115] leading-relaxed">
-              <span className="font-bold text-[#D97706] uppercase tracking-wider mr-2">
-                {selectedSkill.name}
-              </span>
-              <span className="text-zinc-700">{selectedSkill.appliedIn}</span>
-            </p>
-          </div>
-          <span className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider shrink-0">
-            {activeSkillsCount} ACTIVE SKILLS
-          </span>
-        </div>
-
-        {/* Filter Pills + Live Skill Search */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-12">
           <div
-            role="tablist"
-            aria-label="Filter skill domains"
-            className="flex flex-wrap items-center gap-2"
+            ref={trackRef}
+            className="flex items-stretch will-change-transform pl-[max(3rem,calc((100vw-1200px)/2+3rem))] pr-16"
           >
-            {filterOptions.map((option) => {
-              const isActive = activeFilter === option;
+            {skillsData.map((domain, idx) => {
+              const isActive = idx === activeIndex;
               return (
-                <button
-                  key={option}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveFilter(option)}
-                  className={`px-3.5 py-1.5 rounded-md font-mono text-xs transition-colors duration-200 border ${
-                    isActive
-                      ? "bg-[#0F1115] text-[#F8F7F4] border-[#0F1115] font-bold"
-                      : "bg-white text-zinc-600 border-zinc-300 hover:border-zinc-500 hover:text-[#0F1115]"
-                  }`}
+                <article
+                  key={domain.id}
+                  className={`w-[78vw] max-w-[880px] shrink-0 pr-12 mr-12 flex flex-col justify-between transition-opacity duration-300 ${
+                    idx < skillsData.length - 1
+                      ? "border-r border-zinc-200"
+                      : ""
+                  } ${isActive ? "opacity-100" : "opacity-65"}`}
                 >
-                  {option}
-                </button>
+                  <div>
+                    <div className="flex items-baseline justify-between gap-4 mb-4">
+                      <span
+                        className={`text-6xl xl:text-7xl font-bold tracking-tighter leading-none select-none transition-colors duration-300 ${
+                          isActive ? "text-zinc-200" : "text-zinc-100"
+                        }`}
+                      >
+                        {domain.number}
+                      </span>
+                      <span className="font-mono text-xs uppercase tracking-widest text-[#D97706]">
+                        {domain.tagline} · {domain.skills.length} capabilities
+                      </span>
+                    </div>
+
+                    <h3 className="text-3xl xl:text-4xl font-bold tracking-tight text-[#0F1115]">
+                      {domain.title}
+                    </h3>
+                    <p className="mt-2.5 text-base text-zinc-600 max-w-2xl leading-relaxed line-clamp-2">
+                      {domain.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5 my-7">
+                    {domain.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="inline-flex items-center gap-2.5 bg-[#F8F7F4] border border-zinc-200/90 px-4 py-2 text-sm font-medium text-[#0F1115]"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0" />
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="border-t border-zinc-200 pt-4 flex items-center justify-between gap-4">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400 shrink-0">
+                      Shipped In
+                    </span>
+                    <p className="font-mono text-xs text-zinc-700 truncate">
+                      {DOMAIN_PROOF[domain.id] ?? ""}
+                    </p>
+                  </div>
+                </article>
               );
             })}
           </div>
-
-          <div className="relative w-full lg:w-64">
-            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search skills..."
-              aria-label="Search skills"
-              className="w-full pl-9 pr-8 py-1.5 rounded-md bg-white border border-zinc-300 focus:border-[#D97706] outline-none font-mono text-xs text-[#0F1115] placeholder:text-zinc-400 transition-colors"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear skill search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-[#0F1115]"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
         </div>
+      )}
 
-        {/* Architectural Ledger with Oversized Watermark Numbers */}
-        {visibleCategories.length > 0 ? (
+      {/* Mobile Stack (< 1024px) & Reduced Motion Fallback */}
+      <div
+        className={`${
+          reducedMotion ? "block" : "lg:hidden"
+        } max-w-[1200px] mx-auto w-full px-6 sm:px-10 lg:px-12 mt-8 divide-y divide-zinc-200`}
+      >
+        {skillsData.map((domain) => (
           <div
-            className={`grid grid-cols-1 ${
-              visibleCategories.length === 1 ? "max-w-3xl" : "md:grid-cols-2"
-            } gap-8 sm:gap-10`}
+            key={domain.id}
+            data-mobile-domain
+            className="py-8 first:pt-2 last:pb-2"
           >
-            {visibleCategories.map((category) => (
-              <div
-                key={category.id}
-                data-skill-block
-                className="relative pt-8 border-t border-zinc-300 flex flex-col justify-between"
-              >
-                {/* Oversized Watermark Number */}
+            <div className="flex items-baseline justify-between gap-4 mb-2">
+              <span className="font-mono text-xs tracking-widest text-[#D97706]">
+                {domain.number} / {domain.tagline}
+              </span>
+              <span className="font-mono text-xs text-zinc-500">
+                {domain.skills.length} capabilities
+              </span>
+            </div>
+
+            <h3 className="text-2xl font-bold tracking-tight text-[#0F1115]">
+              {domain.title}
+            </h3>
+            <p className="mt-2 text-sm text-zinc-600 leading-relaxed">
+              {domain.description}
+            </p>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {domain.skills.map((skill) => (
                 <span
-                  aria-hidden="true"
-                  className="pointer-events-none select-none font-mono text-6xl sm:text-7xl font-extrabold text-zinc-200/80 leading-none absolute top-4 right-0"
+                  key={skill}
+                  className="inline-flex items-center gap-2 bg-[#F8F7F4] border border-zinc-200/90 px-3.5 py-1.5 text-xs sm:text-sm font-medium text-[#0F1115]"
                 >
-                  {category.number}
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0" />
+                  {skill}
                 </span>
+              ))}
+            </div>
 
-                <div className="relative z-10 pr-16">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#D97706]">
-                    {category.tagline}
-                  </span>
-
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#0F1115] tracking-tight mt-1 mb-2">
-                    {category.title}
-                  </h3>
-
-                  <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-6">
-                    {category.description}
-                  </p>
-                </div>
-
-                <div className="relative z-10 flex flex-wrap gap-2">
-                  {category.matchedDetails.map((detail) => {
-                    const isSelected = selectedSkill.name === detail.name;
-                    return (
-                      <button
-                        key={detail.name}
-                        type="button"
-                        data-skill-pill
-                        onMouseEnter={() => setSelectedSkill(detail)}
-                        onClick={() => setSelectedSkill(detail)}
-                        className={`group/pill px-3.5 py-1.5 rounded-md text-xs font-mono border transition-colors duration-150 inline-flex items-center gap-2 ${
-                          isSelected
-                            ? "bg-[#0F1115] text-[#F8F7F4] border-[#0F1115] font-semibold"
-                            : "bg-white border-zinc-300 text-[#0F1115] hover:border-[#D97706]"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-150 ${
-                            isSelected
-                              ? "bg-[#F59E0B]"
-                              : "bg-zinc-300 group-hover/pill:bg-[#D97706]"
-                          }`}
-                        />
-                        <span>{detail.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+            <p className="mt-4 pt-3 border-t border-zinc-100 font-mono text-[11px] text-zinc-600">
+              <span className="text-zinc-400 uppercase mr-2">Shipped in:</span>
+              {DOMAIN_PROOF[domain.id] ?? ""}
+            </p>
           </div>
-        ) : (
-          <div className="py-10 border-t border-zinc-300 font-mono text-xs text-zinc-500">
-            No skills match &ldquo;{searchQuery}&rdquo; in {activeFilter}.
-          </div>
-        )}
+        ))}
       </div>
+
+      {/* Compact Desktop Footer Cue */}
+      {!reducedMotion && (
+        <div className="hidden lg:flex items-center justify-between max-w-[1200px] mx-auto w-full px-6 sm:px-10 lg:px-12 pt-3 border-t border-zinc-100 shrink-0">
+          <p className="font-mono text-[11px] text-zinc-400 uppercase tracking-wider">
+            Scroll to pan across domains
+          </p>
+          <p className="font-mono text-[11px] text-zinc-500">
+            33 capabilities across 4 engineering pillars
+          </p>
+        </div>
+      )}
     </section>
   );
-};
+}

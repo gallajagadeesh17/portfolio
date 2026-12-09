@@ -5,89 +5,104 @@ import Image from "next/image";
 import { profileData } from "@/content/profile";
 import { socialLinks } from "@/content/socials";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import {
-  getGSAP,
-  prefersReducedMotion,
-  supportsPointerMotion,
-} from "@/lib/gsap";
-import { ArrowRight, Github, Linkedin, Mail, FileText } from "lucide-react";
+import { getGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { ArrowRight, ArrowDown } from "lucide-react";
 
 interface HeroProps {
   ready?: boolean;
 }
 
 export const Hero: React.FC<HeroProps> = ({ ready = true }) => {
-  const containerRef = useRef<HTMLElement | null>(null);
-  const portraitWrapRef = useRef<HTMLDivElement | null>(null);
-  const profileFrameRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const topRuleRef = useRef<HTMLDivElement | null>(null);
+  const portraitRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion() || !containerRef.current) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
     const { gsap } = getGSAP();
+    const reduced = prefersReducedMotion();
 
     const ctx = gsap.context(() => {
+      if (reduced) {
+        gsap.set("[data-hero-line]", { yPercent: 0 });
+        gsap.set("[data-hero-meta], [data-hero-body]", {
+          opacity: 1,
+          y: 0,
+        });
+        if (topRuleRef.current) {
+          gsap.set(topRuleRef.current, { scaleX: 1 });
+        }
+        if (portraitRef.current) {
+          gsap.set(portraitRef.current, { opacity: 1, scale: 1, y: 0 });
+        }
+        return;
+      }
+
       if (!ready) {
         gsap.set("[data-hero-line]", { yPercent: 100 });
-        gsap.set("[data-hero-meta], [data-hero-body], [data-hero-actions]", {
+        gsap.set("[data-hero-meta], [data-hero-body]", {
           opacity: 0,
-          y: 12,
+          y: 16,
         });
-        if (profileFrameRef.current) {
-          gsap.set(profileFrameRef.current, {
-            clipPath: "inset(100% 0% 0% 0%)",
-            opacity: 0.2,
-          });
+        if (topRuleRef.current) {
+          gsap.set(topRuleRef.current, { scaleX: 0 });
+        }
+        if (portraitRef.current) {
+          gsap.set(portraitRef.current, { opacity: 0, scale: 0.96 });
         }
         return;
       }
 
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
+      if (topRuleRef.current) {
+        tl.fromTo(
+          topRuleRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.7, ease: "power3.out" },
+          0
+        );
+      }
+
       tl.fromTo(
         "[data-hero-meta]",
         { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.55, stagger: 0.05 },
-        0
+        { opacity: 1, y: 0, duration: 0.55, stagger: 0.06 },
+        0.04
       );
 
       tl.fromTo(
         "[data-hero-line]",
         { yPercent: 100 },
-        { yPercent: 0, duration: 0.75, ease: "power3.out", stagger: 0.08 },
-        0.06
+        { yPercent: 0, duration: 0.75, stagger: 0.08 },
+        0.1
       );
 
       tl.fromTo(
-        "[data-hero-body], [data-hero-actions]",
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.55, stagger: 0.06 },
+        "[data-hero-body]",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 },
         0.26
       );
 
-      if (profileFrameRef.current) {
+      if (portraitRef.current) {
         tl.fromTo(
-          profileFrameRef.current,
-          { clipPath: "inset(100% 0% 0% 0%)", opacity: 0.2 },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            opacity: 1,
-            duration: 0.75,
-            ease: "power3.out",
-          },
-          0.14
+          portraitRef.current,
+          { opacity: 0, scale: 0.96 },
+          { opacity: 1, scale: 1, duration: 0.75, ease: "power3.out" },
+          0.18
         );
-      }
 
-      if (portraitWrapRef.current) {
         gsap.fromTo(
-          portraitWrapRef.current,
-          { y: 0, scale: 1 },
+          portraitRef.current,
+          { y: 0 },
           {
-            y: -30,
-            scale: 1.03,
+            y: -22,
             ease: "none",
             scrollTrigger: {
-              trigger: containerRef.current,
+              trigger: section,
               start: "top top",
               end: "bottom top",
               scrub: 0.6,
@@ -95,210 +110,184 @@ export const Hero: React.FC<HeroProps> = ({ ready = true }) => {
           }
         );
       }
-    }, containerRef);
+    }, sectionRef);
 
     return () => ctx.revert();
   }, [ready]);
 
-  // Gentle desktop pointer tilt (±3deg)
-  useEffect(() => {
-    if (!supportsPointerMotion(1024) || !profileFrameRef.current) return;
-    const { gsap } = getGSAP();
-    const frame = profileFrameRef.current;
-
-    gsap.set(frame, { transformPerspective: 900, transformStyle: "preserve-3d" });
-
-    const rotateXTo = gsap.quickTo(frame, "rotateX", {
-      duration: 0.35,
-      ease: "power2.out",
+  const scrollToTarget = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
-    const rotateYTo = gsap.quickTo(frame, "rotateY", {
-      duration: 0.35,
-      ease: "power2.out",
-    });
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const rect = frame.getBoundingClientRect();
-      const xRatio = (e.clientX - rect.left) / rect.width - 0.5;
-      const yRatio = (e.clientY - rect.top) / rect.height - 0.5;
-      rotateYTo(xRatio * 6); // ±3deg
-      rotateXTo(-yRatio * 6); // ±3deg
-    };
-
-    const handlePointerLeave = () => {
-      rotateXTo(0);
-      rotateYTo(0);
-    };
-
-    frame.addEventListener("pointermove", handlePointerMove, { passive: true });
-    frame.addEventListener("pointerleave", handlePointerLeave);
-
-    return () => {
-      frame.removeEventListener("pointermove", handlePointerMove);
-      frame.removeEventListener("pointerleave", handlePointerLeave);
-    };
-  }, []);
+  };
 
   return (
     <section
       id="hero"
-      ref={containerRef}
-      className="relative min-h-[92vh] flex flex-col justify-center bg-white text-[#0F1115] border-b border-zinc-200 pt-28 sm:pt-32 pb-16 sm:pb-24 z-10"
+      ref={sectionRef}
+      className="bg-[#F8F7F4] border-b border-zinc-200 text-[#0F1115] min-h-screen flex flex-col justify-between pt-24 pb-10 px-5 sm:px-8 relative overflow-hidden"
     >
-      {/* Architectural Hair-Line Container */}
-      <div className="max-w-7xl w-full mx-auto px-6 sm:px-8">
-        <div className="border border-zinc-200/60 rounded-2xl p-6 sm:p-10 lg:p-12">
-          {/* Corner Coordinates Header */}
-          <div
+      {/* Top Metadata Strip */}
+      <div className="max-w-[1200px] mx-auto w-full relative pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.18em]">
+          <span data-hero-meta className="text-zinc-500">
+            16.3067° N · 80.4365° E · GUNTUR, IN
+          </span>
+          <span
             data-hero-meta
-            className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 border-b border-zinc-200/60 font-mono text-[11px] uppercase tracking-widest text-zinc-500"
+            className="inline-flex items-center gap-2 text-[#D97706] font-medium"
           >
-            <span>16.3067° N, 80.4365° E · GUNTUR, IN</span>
-            <span className="text-[#D97706] font-semibold">
-              AVAILABLE · 2026
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
+            AVAILABLE · FULL-STACK · GENAI · APM
+          </span>
+        </div>
+
+        <div
+          ref={topRuleRef}
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 right-0 h-px bg-zinc-200 origin-left"
+        />
+      </div>
+
+      {/* Center Stage: Balanced 12-Column Layout */}
+      <div className="max-w-[1200px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center my-auto py-8">
+        {/* Left: Editorial Display Headline & Actions */}
+        <div className="lg:col-span-7 min-w-0">
+          <p
+            data-hero-meta
+            className="font-mono text-xs tracking-[0.2em] uppercase text-[#D97706] mb-5"
+          >
+            GALLA JAGADEESH — ENGINEER &amp; BUILDER
+          </p>
+
+          <h1 className="text-4xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight leading-[1.03] text-[#0F1115]">
+            <span className="block overflow-hidden">
+              <span data-hero-line className="block">
+                Engineering{" "}
+                <span className="font-serif italic font-normal text-[#D97706]">
+                  production
+                </span>
+              </span>
             </span>
+            <span className="block overflow-hidden">
+              <span data-hero-line className="block">
+                full-stack &amp; AI
+              </span>
+            </span>
+            <span className="block overflow-hidden">
+              <span data-hero-line className="block">
+                systems.
+              </span>
+            </span>
+          </h1>
+
+          <p
+            data-hero-body
+            className="mt-6 text-base sm:text-lg text-zinc-600 max-w-xl leading-relaxed"
+          >
+            Designing scalable web applications, agentic workflows, and
+            practical AI products.
+          </p>
+
+          <div
+            data-hero-body
+            className="mt-8 flex flex-wrap items-center gap-3.5"
+          >
+            <MagneticButton>
+              <button
+                type="button"
+                onClick={() => scrollToTarget("work")}
+                className="inline-flex items-center gap-2.5 bg-[#0F1115] hover:bg-zinc-800 text-[#F8F7F4] font-mono text-xs uppercase tracking-wider px-6 py-3.5 rounded-full transition-colors"
+              >
+                VIEW WORK
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </MagneticButton>
+
+            <a
+              href={socialLinks.resume.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-white border border-zinc-300 hover:border-[#D97706] text-[#0F1115] hover:text-[#D97706] font-mono text-xs uppercase tracking-wider px-6 py-3.5 rounded-full transition-colors"
+            >
+              RESUME
+              <ArrowDown className="w-3.5 h-3.5" />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => scrollToTarget("contact")}
+              className="font-mono text-xs uppercase tracking-wider text-zinc-600 hover:text-[#D97706] px-3 py-2 transition-colors"
+            >
+              GET IN TOUCH
+            </button>
           </div>
+        </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 xl:gap-16 items-center">
-            {/* Left Column (7 Cols) */}
-            <div className="lg:col-span-7 flex flex-col items-start min-w-0">
-              <p
-                data-hero-meta
-                className="font-mono text-xs font-semibold tracking-widest uppercase text-zinc-600 mb-6"
-              >
-                GALLA JAGADEESH — ENGINEER &amp; BUILDER
+        {/* Right: Framed Editorial Portrait */}
+        <div className="lg:col-span-5 min-w-0">
+          <div
+            ref={portraitRef}
+            className="rounded-2xl overflow-hidden border border-zinc-200 bg-[#0A0B0D] aspect-[4/5] w-full max-w-[360px] mx-auto lg:ml-auto lg:mr-0 relative"
+          >
+            <Image
+              src="/images/profile.png"
+              alt="Galla Jagadeesh portrait"
+              fill
+              priority
+              sizes="(max-width: 1024px) 360px, 360px"
+              className="object-cover object-top"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0A0B0D]/90 via-[#0A0B0D]/45 to-transparent px-5 py-4">
+              <p className="font-mono text-[11px] tracking-wider text-[#F4F2EC]">
+                Galla Jagadeesh · Full-Stack &amp; AI Engineer
               </p>
-
-              <h1 className="text-5xl sm:text-6xl lg:text-[4.75rem] xl:text-[5.25rem] leading-[1.03] tracking-tight font-bold text-[#0F1115] mb-6">
-                <span className="block overflow-hidden">
-                  <span data-hero-line className="block will-change-transform">
-                    Engineering
-                  </span>
-                </span>
-                <span className="block overflow-hidden">
-                  <span
-                    data-hero-line
-                    className="block font-serif italic font-normal text-[#D97706] will-change-transform"
-                  >
-                    production
-                  </span>
-                </span>
-                <span className="block overflow-hidden">
-                  <span data-hero-line className="block will-change-transform">
-                    full-stack &amp; AI
-                  </span>
-                </span>
-                <span className="block overflow-hidden">
-                  <span data-hero-line className="block will-change-transform">
-                    systems.
-                  </span>
-                </span>
-              </h1>
-
-              {/* Single Crisp 1-Line Subtitle */}
-              <p
-                data-hero-body
-                className="text-base sm:text-lg text-zinc-600 max-w-xl mb-9 leading-relaxed"
-              >
-                Designing scalable web applications, agentic workflows, and practical AI products.
-              </p>
-
-              {/* Primary Pill Actions */}
-              <div
-                data-hero-actions
-                className="flex flex-wrap items-center gap-4 mb-9 w-full sm:w-auto"
-              >
-                <MagneticButton
-                  onClick={() => {
-                    document
-                      .getElementById("work")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#0F1115] hover:bg-[#0F1115]/90 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-colors gap-2"
-                >
-                  VIEW WORK <ArrowRight className="w-4 h-4 text-[#D97706]" />
-                </MagneticButton>
-
-                <a
-                  href={socialLinks.resume.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white border border-zinc-300 hover:border-zinc-500 text-[#0F1115] font-mono text-xs font-semibold uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-2"
-                  data-cursor="open"
-                >
-                  <FileText className="w-3.5 h-3.5 text-[#D97706]" />
-                  <span>RESUME ↓</span>
-                </a>
-              </div>
-
-              {/* Clean Inline Contact Links */}
-              <div
-                data-hero-actions
-                className="flex flex-wrap items-center gap-4 pt-5 border-t border-zinc-200/80 w-full sm:w-auto text-xs font-mono text-zinc-600"
-              >
-                <a
-                  href={socialLinks.email.url}
-                  className="hover:text-[#0F1115] transition-colors inline-flex items-center gap-2"
-                  data-cursor="open"
-                >
-                  <Mail className="w-3.5 h-3.5 text-[#D97706]" />
-                  <span>{profileData.email}</span>
-                </a>
-                <span className="text-zinc-300">•</span>
-                <a
-                  href={socialLinks.github.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub Profile"
-                  className="hover:text-[#0F1115] transition-colors inline-flex items-center gap-1.5"
-                  data-cursor="open"
-                >
-                  <Github className="w-3.5 h-3.5" />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  href={socialLinks.linkedin.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn Profile"
-                  className="hover:text-[#0F1115] transition-colors inline-flex items-center gap-1.5"
-                  data-cursor="open"
-                >
-                  <Linkedin className="w-3.5 h-3.5" />
-                  <span>LinkedIn</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Right Column: Editorial Portrait Frame (5 Cols) */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div
-                ref={portraitWrapRef}
-                className="relative w-[min(320px,82vw)] aspect-[4/5] sm:w-[360px] lg:w-[340px] xl:w-[380px] will-change-transform"
-              >
-                <div
-                  ref={profileFrameRef}
-                  className="relative w-full h-full rounded-xl overflow-hidden border border-zinc-200 bg-zinc-100 will-change-transform"
-                >
-                  <Image
-                    src="/images/profile.png"
-                    alt="Galla Jagadeesh"
-                    fill
-                    priority
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between font-mono text-[11px] text-white">
-                    <span className="font-semibold">
-                      Galla Jagadeesh · B.Tech AI &apos;27
-                    </span>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Bottom Direct Links Strip */}
+      <div
+        data-hero-body
+        className="max-w-[1200px] mx-auto w-full pt-4 border-t border-zinc-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-xs text-zinc-500"
+      >
+        <div className="flex flex-wrap items-center gap-5">
+          <a
+            href={socialLinks.email.url}
+            className="hover:text-[#0F1115] transition-colors"
+          >
+            {profileData.email}
+          </a>
+          <span className="text-zinc-300">·</span>
+          <a
+            href={socialLinks.github.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#0F1115] transition-colors"
+          >
+            GitHub
+          </a>
+          <span className="text-zinc-300">·</span>
+          <a
+            href={socialLinks.linkedin.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#0F1115] transition-colors"
+          >
+            LinkedIn
+          </a>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => scrollToTarget("about")}
+          className="text-left sm:text-right uppercase tracking-widest text-[11px] hover:text-[#D97706] transition-colors"
+        >
+          SCROLL ↓
+        </button>
       </div>
     </section>
   );

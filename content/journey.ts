@@ -10,31 +10,46 @@ export interface JourneyItem {
 
 export const journeyData: JourneyItem[] = [
   {
-    id: "ganpat-university",
+    id: "btech-ai",
     year: "2023 — 2027",
     title: "B.Tech, Computer Engineering (Artificial Intelligence)",
-    organization: "Ganpat University",
-    type: "Education",
+    organization: "Undergraduate Specialization · Artificial Intelligence",
+    type: "Academic Track",
     description:
-      "Pursuing an undergraduate degree in Computer Engineering with specialization in Artificial Intelligence.",
+      "Pursuing an undergraduate degree in Computer Engineering with specialization in Artificial Intelligence, grounded in core computer science and applied machine learning.",
     highlights: [
-      "Artificial Intelligence & Machine Learning core coursework",
-      "Programming foundations in Python, C, and SQL",
-      "Data structures, algorithms, and NLP fundamentals",
+      "AI & Machine Learning",
+      "Data Structures & Algorithms",
+      "NLP Fundamentals",
+      "Python, C & SQL",
     ],
   },
   {
     id: "ai-automation-focus",
     year: "2024 — Present",
-    title: "AI Applications, LLM Workflows & Product Engineering",
+    title: "AI Applications & Workflow Automation",
     organization: "Applied Engineering Focus",
-    type: "Learning Milestone",
+    type: "Applied AI",
     description:
-      "Developing full-stack web applications, autonomous n8n/Make.com workflows, and human-in-the-loop AI systems.",
+      "Designing agentic workflows and human-in-the-loop automation pipelines that connect LLMs with external APIs and structured data stores.",
     highlights: [
-      "Full-stack development with Next.js, React, Python, and Flask",
-      "Workflow orchestration with n8n, Google Gemini, and REST APIs",
-      "Product thinking, requirements analysis, and technical documentation",
+      "Agentic orchestration with Google Gemini, n8n, and REST APIs",
+      "Human-in-the-loop approval pipelines via Gmail and Google Sheets",
+      "NLP text classification and GitHub repository intelligence",
+    ],
+  },
+  {
+    id: "fullstack-product-engineering",
+    year: "2025 — Present",
+    title: "Full-Stack & Product Systems Engineering",
+    organization: "Production Architecture",
+    type: "Product & Systems",
+    description:
+      "Shipping end-to-end web applications from functional requirements and workflow design through frontend, backend, database, and third-party integrations.",
+    highlights: [
+      "Full-stack architecture using Next.js, React, Python, and Flask",
+      "Authentication, checkout, order, and transactional messaging flows",
+      "Requirements analysis, user stories, and technical documentation",
     ],
   },
 ];
