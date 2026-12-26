@@ -19,6 +19,7 @@ export interface Project {
   liveUrl?: string;
   category: string;
   filterTags: ProjectFilterCategory[];
+  image?: string;
 }
 
 export const projectsData: Project[] = [
@@ -53,8 +54,14 @@ export const projectsData: Project[] = [
       "OAuth 2.0",
       "WhatsApp Cloud API",
       "Hostinger SMTP",
+      "TypeScript",
+      "PostgreSQL",
+      "Gemini",
+      "Razorpay",
+      "Docker",
+      "Hostinger VPS",
     ],
-    liveUrl: "https://makkmal.com",
+    liveUrl: "https://www.makkmal.com/",
     category: "Full-Stack Commerce",
     filterTags: ["Full-Stack", "Automation"],
   },
@@ -92,6 +99,7 @@ export const projectsData: Project[] = [
     liveUrl: "https://saarthi-ai-flame.vercel.app",
     category: "AI & Full-Stack",
     filterTags: ["Full-Stack", "AI Agents"],
+    image: "/images/projects/saarthi-ai.png",
   },
   {
     id: "linkedin-automation-ai",
@@ -125,6 +133,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/gallajagadeesh17/Linkedin-Automation-AI",
     category: "AI Workflow",
     filterTags: ["AI Agents", "Automation"],
+    image: "/images/projects/linkedin-automation.png",
   },
   {
     id: "project-archaeologist",
@@ -151,6 +160,7 @@ export const projectsData: Project[] = [
     githubUrl: "https://github.com/gallajagadeesh17/project-archaeologist-n8n",
     category: "Multi-Agent Systems",
     filterTags: ["AI Agents"],
+    image: "/images/projects/project-archaeologist.png",
   },
   {
     id: "linkedin-job-finder",
@@ -183,6 +193,7 @@ export const projectsData: Project[] = [
       "https://github.com/gallajagadeesh17/LinkedIn-Job-Finder-Automation",
     category: "Workflow Automation",
     filterTags: ["Automation"],
+    image: "/images/projects/linkedin-job-finder.png",
   },
   {
     id: "ai-spam-email-detection",
@@ -217,5 +228,22 @@ export const projectsData: Project[] = [
     liveUrl: "https://spam-detector-mf42.onrender.com",
     category: "Machine Learning",
     filterTags: ["Machine Learning"],
+    image: "/images/projects/spam-detection.png",
   },
 ];
+
+projectsData.push({
+  id: "resumeai",
+  number: "07",
+  title: "ResumeAI",
+  subtitle: "Résumé classification pipeline",
+  role: "Project architecture",
+  shortDescription: "A Flask application that extracts résumé text and predicts candidate categories.",
+  engineeringFocus: "Extracted résumé text becomes TF-IDF features for a Logistic Regression classifier.",
+  architectureFlow: ["Résumé upload", "Text extraction", "TF-IDF", "Logistic Regression", "Classification result"],
+  keyPoints: ["Processes PDF, DOCX, or pasted text and stores analysis history in SQLite."],
+  technologies: ["Flask", "TF-IDF", "Scikit-learn", "Logistic Regression", "SQLite"],
+  githubUrl: "https://github.com/gallajagadeesh17/Resume-Category-Classification",
+  category: "Machine Learning",
+  filterTags: ["Machine Learning"],
+});

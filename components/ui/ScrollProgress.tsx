@@ -33,11 +33,11 @@ export const ScrollProgress: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-50 h-[2px] pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-[55] h-[2px] pointer-events-none"
     >
       <div
         ref={barRef}
-        className="h-full w-full bg-accent origin-left scale-x-0 will-change-transform"
+        className="h-full w-full brand-fill origin-left scale-x-0 will-change-transform"
       />
     </div>
   );

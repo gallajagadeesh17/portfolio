@@ -18,7 +18,7 @@ export const Cursor: React.FC = () => {
       return;
     }
 
-    setIsEnabled(true);
+    const enableFrame = requestAnimationFrame(() => setIsEnabled(true));
     const { gsap } = getGSAP();
 
     // Direct DOM fast positioning using gsap.quickTo
@@ -106,6 +106,7 @@ export const Cursor: React.FC = () => {
     document.addEventListener("mouseenter", handleMouseEnter);
 
     return () => {
+      cancelAnimationFrame(enableFrame);
       window.removeEventListener("mousemove", updatePosition);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
@@ -126,7 +127,7 @@ export const Cursor: React.FC = () => {
       {cursorText ? (
         <div
           ref={badgeRef}
-          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent text-background font-mono text-[10px] font-bold tracking-widest px-2.5 py-1.5 shadow-xl flex items-center justify-center will-change-transform scale-110"
+          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-copy text-page font-mono text-[10px] font-bold tracking-widest px-2.5 py-1.5 shadow-xl flex items-center justify-center will-change-transform scale-110"
         >
           {cursorText}
         </div>
@@ -135,7 +136,7 @@ export const Cursor: React.FC = () => {
           {/* Leading Center Dot */}
           <div
             ref={dotRef}
-            className={`fixed top-0 left-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-transform duration-75 ease-out will-change-transform ${
+            className={`fixed top-0 left-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-copy transition-transform duration-75 ease-out will-change-transform ${
               isPointer ? "scale-[1.4]" : "scale-100"
             }`}
           />
@@ -144,8 +145,8 @@ export const Cursor: React.FC = () => {
             ref={ringRef}
             className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-all duration-300 ease-out will-change-transform ${
               isPointer
-                ? "h-10 w-10 border-accent/60 bg-accent/10"
-                : "h-7 w-7 border-white/20"
+                ? "h-10 w-10 border-copy/60 bg-copy/10"
+                : "h-7 w-7 border-copy/40"
             }`}
           />
         </>

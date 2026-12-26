@@ -34,7 +34,7 @@ export function supportsPointerMotion(minWidth = 768): boolean {
  * Active on desktop/non-reduced-motion and triggers ScrollTrigger.update on every frame.
  */
 export function initSmoothScroll(): () => void {
-  if (typeof window === "undefined" || prefersReducedMotion()) {
+  if (typeof window === "undefined" || prefersReducedMotion() || !supportsPointerMotion(1024)) {
     return () => {};
   }
 
@@ -47,15 +47,12 @@ export function initSmoothScroll(): () => void {
   });
   activeLenis = lenis;
 
-  const handleScroll = () => {
-    ScrollTrigger.update();
-  };
+  const handleScroll = () => ScrollTrigger.update();
 
   lenis.on("scroll", handleScroll);
 
   const tick = (time: number) => {
     lenis.raf(time * 1000);
-    ScrollTrigger.update();
   };
 
   gsap.ticker.add(tick);

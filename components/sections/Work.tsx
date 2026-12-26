@@ -1,38 +1,19 @@
-"use client";
-
-import React, { useEffect, useRef } from "react";
 import { ProjectBrowser } from "@/components/ui/ProjectBrowser";
-import {
-  getGSAP,
-  prefersReducedMotion,
-  animateLineMaskReveal,
-  animateDividerDraw,
-} from "@/lib/gsap";
 
-export const Work: React.FC = () => {
-  const containerRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (prefersReducedMotion() || !containerRef.current) return;
-    const { gsap } = getGSAP();
-
-    const ctx = gsap.context(() => {
-      animateLineMaskReveal(containerRef.current!);
-      animateDividerDraw(containerRef.current!);
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
-
+export function Work() {
   return (
-    <section
-      id="work"
-      ref={containerRef}
-      className="bg-white border-y border-zinc-200 text-[#0F1115] py-24 sm:py-32 relative z-10"
-    >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8">
+    <section id="work" className="section-pad border-b hairline bg-page">
+      <div className="page-container">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-4"><p className="eyebrow text-muted">02 / Selected systems</p></div>
+          <div className="lg:col-span-8">
+            <h2 className="section-title text-balance">Selected <span className="accent-text font-serif font-normal italic">work.</span></h2>
+            <p className="mt-6 max-w-2xl leading-relaxed text-muted">Commerce platforms, AI workflows, and the engineering behind them.</p>
+          </div>
+        </div>
+        <div data-motion-divider aria-hidden="true" className="mt-10 h-px origin-left bg-copy" />
         <ProjectBrowser />
       </div>
     </section>
   );
-};
+}

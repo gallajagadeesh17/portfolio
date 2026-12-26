@@ -1,0 +1,281 @@
+{
+  "edges": [
+    {
+      "channel": "main",
+      "from": "Repository URL Chat",
+      "branch": 0,
+      "to": "Validate Repository URL"
+    },
+    {
+      "channel": "main",
+      "from": "Validate Repository URL",
+      "branch": 0,
+      "to": "Fetch Repository"
+    },
+    {
+      "channel": "main",
+      "from": "Fetch Repository",
+      "branch": 0,
+      "to": "Fetch Recent Commits"
+    },
+    {
+      "channel": "main",
+      "from": "Fetch Recent Commits",
+      "branch": 0,
+      "to": "Fetch Issues"
+    },
+    {
+      "channel": "main",
+      "from": "Fetch Issues",
+      "branch": 0,
+      "to": "Fetch File Tree"
+    },
+    {
+      "channel": "main",
+      "from": "Fetch File Tree",
+      "branch": 0,
+      "to": "Fetch README"
+    },
+    {
+      "channel": "main",
+      "from": "Fetch README",
+      "branch": 0,
+      "to": "Build Evidence Pack"
+    },
+    {
+      "channel": "main",
+      "from": "Build Evidence Pack",
+      "branch": 0,
+      "to": "Project History Agent"
+    },
+    {
+      "channel": "main",
+      "from": "Build Evidence Pack",
+      "branch": 0,
+      "to": "Code Health Agent"
+    },
+    {
+      "channel": "main",
+      "from": "Build Evidence Pack",
+      "branch": 0,
+      "to": "Documentation Agent"
+    },
+    {
+      "channel": "main",
+      "from": "Build Evidence Pack",
+      "branch": 0,
+      "to": "Incomplete Features Agent"
+    },
+    {
+      "channel": "main",
+      "from": "Project History Agent",
+      "branch": 0,
+      "to": "Join History and Health"
+    },
+    {
+      "channel": "main",
+      "from": "Code Health Agent",
+      "branch": 0,
+      "to": "Join History and Health"
+    },
+    {
+      "channel": "main",
+      "from": "Documentation Agent",
+      "branch": 0,
+      "to": "Join Docs and Features"
+    },
+    {
+      "channel": "main",
+      "from": "Incomplete Features Agent",
+      "branch": 0,
+      "to": "Join Docs and Features"
+    },
+    {
+      "channel": "main",
+      "from": "Join History and Health",
+      "branch": 0,
+      "to": "Wait for All Agents"
+    },
+    {
+      "channel": "main",
+      "from": "Join Docs and Features",
+      "branch": 0,
+      "to": "Wait for All Agents"
+    },
+    {
+      "channel": "main",
+      "from": "Wait for All Agents",
+      "branch": 0,
+      "to": "Verification and Revival Planner"
+    },
+    {
+      "channel": "ai_languageModel",
+      "from": "Gemini Model",
+      "branch": 0,
+      "to": "Project History Agent"
+    },
+    {
+      "channel": "ai_languageModel",
+      "from": "Gemini Model",
+      "branch": 0,
+      "to": "Code Health Agent"
+    },
+    {
+      "channel": "ai_languageModel",
+      "from": "Gemini Model",
+      "branch": 0,
+      "to": "Documentation Agent"
+    },
+    {
+      "channel": "ai_languageModel",
+      "from": "Gemini Model",
+      "branch": 0,
+      "to": "Incomplete Features Agent"
+    },
+    {
+      "channel": "ai_languageModel",
+      "from": "Gemini Model",
+      "branch": 0,
+      "to": "Verification and Revival Planner"
+    }
+  ],
+  "nodes": [
+    {
+      "position": [
+        -1160,
+        0
+      ],
+      "name": "Repository URL Chat",
+      "kind": "@n8n/n8n-nodes-langchain.chatTrigger"
+    },
+    {
+      "position": [
+        -940,
+        0
+      ],
+      "name": "Validate Repository URL",
+      "kind": "n8n-nodes-base.code"
+    },
+    {
+      "position": [
+        -720,
+        0
+      ],
+      "name": "Fetch Repository",
+      "kind": "n8n-nodes-base.httpRequest"
+    },
+    {
+      "position": [
+        -500,
+        0
+      ],
+      "name": "Fetch Recent Commits",
+      "kind": "n8n-nodes-base.httpRequest"
+    },
+    {
+      "position": [
+        -280,
+        0
+      ],
+      "name": "Fetch Issues",
+      "kind": "n8n-nodes-base.httpRequest"
+    },
+    {
+      "position": [
+        -60,
+        0
+      ],
+      "name": "Fetch File Tree",
+      "kind": "n8n-nodes-base.httpRequest"
+    },
+    {
+      "position": [
+        160,
+        0
+      ],
+      "name": "Fetch README",
+      "kind": "n8n-nodes-base.httpRequest"
+    },
+    {
+      "position": [
+        380,
+        0
+      ],
+      "name": "Build Evidence Pack",
+      "kind": "n8n-nodes-base.code"
+    },
+    {
+      "position": [
+        620,
+        -360
+      ],
+      "name": "Project History Agent",
+      "kind": "@n8n/n8n-nodes-langchain.chainLlm"
+    },
+    {
+      "position": [
+        620,
+        -120
+      ],
+      "name": "Code Health Agent",
+      "kind": "@n8n/n8n-nodes-langchain.chainLlm"
+    },
+    {
+      "position": [
+        620,
+        120
+      ],
+      "name": "Documentation Agent",
+      "kind": "@n8n/n8n-nodes-langchain.chainLlm"
+    },
+    {
+      "position": [
+        620,
+        360
+      ],
+      "name": "Incomplete Features Agent",
+      "kind": "@n8n/n8n-nodes-langchain.chainLlm"
+    },
+    {
+      "position": [
+        900,
+        -180
+      ],
+      "name": "Join History and Health",
+      "kind": "n8n-nodes-base.merge"
+    },
+    {
+      "position": [
+        900,
+        180
+      ],
+      "name": "Join Docs and Features",
+      "kind": "n8n-nodes-base.merge"
+    },
+    {
+      "position": [
+        1120,
+        0
+      ],
+      "name": "Wait for All Agents",
+      "kind": "n8n-nodes-base.merge"
+    },
+    {
+      "position": [
+        1360,
+        0
+      ],
+      "name": "Verification and Revival Planner",
+      "kind": "@n8n/n8n-nodes-langchain.chainLlm"
+    },
+    {
+      "position": [
+        960,
+        560
+      ],
+      "name": "Gemini Model",
+      "kind": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini"
+    }
+  ],
+  "id": "project-archaeologist"
+}

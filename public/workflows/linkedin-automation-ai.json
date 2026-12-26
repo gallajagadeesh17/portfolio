@@ -1,0 +1,245 @@
+{
+  "edges": [
+    {
+      "channel": "main",
+      "from": "AI Agent",
+      "branch": 0,
+      "to": "Code in JavaScript"
+    },
+    {
+      "channel": "main",
+      "from": "Edit Fields",
+      "branch": 0,
+      "to": "Send message and wait for response"
+    },
+    {
+      "channel": "main",
+      "from": "Code in JavaScript",
+      "branch": 0,
+      "to": "Edit Fields"
+    },
+    {
+      "channel": "main",
+      "from": "Send message and wait for response",
+      "branch": 0,
+      "to": "Switch"
+    },
+    {
+      "channel": "main",
+      "from": "Switch",
+      "branch": 0,
+      "to": "Create a post"
+    },
+    {
+      "channel": "main",
+      "from": "Switch",
+      "branch": 1,
+      "to": "AI Agent1"
+    },
+    {
+      "channel": "main",
+      "from": "Switch",
+      "branch": 2,
+      "to": "Send a message"
+    },
+    {
+      "channel": "main",
+      "from": "AI Agent1",
+      "branch": 0,
+      "to": "Code in JavaScript1"
+    },
+    {
+      "channel": "main",
+      "from": "Code in JavaScript1",
+      "branch": 0,
+      "to": "Edit Fields1"
+    },
+    {
+      "channel": "main",
+      "from": "Edit Fields1",
+      "branch": 0,
+      "to": "Send message and wait for response1"
+    },
+    {
+      "channel": "main",
+      "from": "Send message and wait for response1",
+      "branch": 0,
+      "to": "If"
+    },
+    {
+      "channel": "main",
+      "from": "If",
+      "branch": 0,
+      "to": "Updated post"
+    },
+    {
+      "channel": "main",
+      "from": "If",
+      "branch": 1,
+      "to": "Send a message"
+    },
+    {
+      "channel": "main",
+      "from": "When chat message received",
+      "branch": 0,
+      "to": "AI Agent"
+    },
+    {
+      "channel": "ai_languageModel",
+      "from": "Google Gemini Chat Model",
+      "branch": 0,
+      "to": "AI Agent"
+    },
+    {
+      "channel": "ai_memory",
+      "from": "Simple Memory",
+      "branch": 0,
+      "to": "AI Agent"
+    },
+    {
+      "channel": "ai_languageModel",
+      "from": "Google Gemini Chat Model1",
+      "branch": 0,
+      "to": "AI Agent1"
+    }
+  ],
+  "nodes": [
+    {
+      "position": [
+        -2336,
+        304
+      ],
+      "name": "AI Agent",
+      "kind": "@n8n/n8n-nodes-langchain.agent"
+    },
+    {
+      "position": [
+        -1760,
+        304
+      ],
+      "name": "Edit Fields",
+      "kind": "n8n-nodes-base.set"
+    },
+    {
+      "position": [
+        -1024,
+        0
+      ],
+      "name": "Create a post",
+      "kind": "n8n-nodes-base.linkedIn"
+    },
+    {
+      "position": [
+        -1984,
+        304
+      ],
+      "name": "Code in JavaScript",
+      "kind": "n8n-nodes-base.code"
+    },
+    {
+      "position": [
+        -1536,
+        304
+      ],
+      "name": "Send message and wait for response",
+      "kind": "n8n-nodes-base.gmail"
+    },
+    {
+      "position": [
+        -1312,
+        288
+      ],
+      "name": "Switch",
+      "kind": "n8n-nodes-base.switch"
+    },
+    {
+      "position": [
+        160,
+        528
+      ],
+      "name": "Send a message",
+      "kind": "n8n-nodes-base.gmail"
+    },
+    {
+      "position": [
+        -1088,
+        304
+      ],
+      "name": "AI Agent1",
+      "kind": "@n8n/n8n-nodes-langchain.agent"
+    },
+    {
+      "position": [
+        -736,
+        304
+      ],
+      "name": "Code in JavaScript1",
+      "kind": "n8n-nodes-base.code"
+    },
+    {
+      "position": [
+        -512,
+        304
+      ],
+      "name": "Edit Fields1",
+      "kind": "n8n-nodes-base.set"
+    },
+    {
+      "position": [
+        -288,
+        304
+      ],
+      "name": "Send message and wait for response1",
+      "kind": "n8n-nodes-base.gmail"
+    },
+    {
+      "position": [
+        -64,
+        304
+      ],
+      "name": "If",
+      "kind": "n8n-nodes-base.if"
+    },
+    {
+      "position": [
+        160,
+        256
+      ],
+      "name": "Updated post",
+      "kind": "n8n-nodes-base.linkedIn"
+    },
+    {
+      "position": [
+        -2560,
+        304
+      ],
+      "name": "When chat message received",
+      "kind": "@n8n/n8n-nodes-langchain.chatTrigger"
+    },
+    {
+      "position": [
+        -2336,
+        528
+      ],
+      "name": "Google Gemini Chat Model",
+      "kind": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini"
+    },
+    {
+      "position": [
+        -2208,
+        528
+      ],
+      "name": "Simple Memory",
+      "kind": "@n8n/n8n-nodes-langchain.memoryBufferWindow"
+    },
+    {
+      "position": [
+        -1024,
+        528
+      ],
+      "name": "Google Gemini Chat Model1",
+      "kind": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini"
+    }
+  ],
+  "id": "linkedin-automation-ai"
+}

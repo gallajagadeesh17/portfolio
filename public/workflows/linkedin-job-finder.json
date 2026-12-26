@@ -1,0 +1,133 @@
+{
+  "edges": [
+    {
+      "channel": "main",
+      "from": "If",
+      "branch": 0,
+      "to": "Scrape Data from SnapID"
+    },
+    {
+      "channel": "main",
+      "from": "Filter",
+      "branch": 0,
+      "to": "Update Job Lists in sheet"
+    },
+    {
+      "channel": "main",
+      "from": "Wait 1 minute",
+      "branch": 0,
+      "to": "Check Snapshot Status"
+    },
+    {
+      "channel": "main",
+      "from": "Check Final Status",
+      "branch": 0,
+      "to": "If"
+    },
+    {
+      "channel": "main",
+      "from": "Check Final Status",
+      "branch": 1,
+      "to": "Wait 1 minute"
+    },
+    {
+      "channel": "main",
+      "from": "Create Snapshot ID",
+      "branch": 0,
+      "to": "Check Snapshot Status"
+    },
+    {
+      "channel": "main",
+      "from": "On form submission1",
+      "branch": 0,
+      "to": "Create Snapshot ID"
+    },
+    {
+      "channel": "main",
+      "from": "Check Snapshot Status",
+      "branch": 0,
+      "to": "Check Final Status"
+    },
+    {
+      "channel": "main",
+      "from": "Scrape Data from SnapID",
+      "branch": 0,
+      "to": "Filter"
+    }
+  ],
+  "nodes": [
+    {
+      "position": [
+        -1488,
+        224
+      ],
+      "name": "On form submission1",
+      "kind": "n8n-nodes-base.formTrigger"
+    },
+    {
+      "position": [
+        -496,
+        224
+      ],
+      "name": "Check Final Status",
+      "kind": "n8n-nodes-base.if"
+    },
+    {
+      "position": [
+        -1184,
+        224
+      ],
+      "name": "Create Snapshot ID",
+      "kind": "n8n-nodes-base.httpRequest"
+    },
+    {
+      "position": [
+        -800,
+        224
+      ],
+      "name": "Check Snapshot Status",
+      "kind": "n8n-nodes-base.httpRequest"
+    },
+    {
+      "position": [
+        -208,
+        592
+      ],
+      "name": "Wait 1 minute",
+      "kind": "n8n-nodes-base.wait"
+    },
+    {
+      "position": [
+        80,
+        192
+      ],
+      "name": "Scrape Data from SnapID",
+      "kind": "n8n-nodes-base.httpRequest"
+    },
+    {
+      "position": [
+        560,
+        192
+      ],
+      "name": "Update Job Lists in sheet",
+      "kind": "n8n-nodes-base.googleSheets"
+    },
+    {
+      "position": [
+        320,
+        192
+      ],
+      "name": "Filter",
+      "kind": "n8n-nodes-base.filter"
+    },
+    {
+      "position": [
+        -208,
+        208
+      ],
+      "name": "If",
+      "kind": "n8n-nodes-base.if"
+    }
+  ],
+  "id": "linkedin-job-finder"
+}

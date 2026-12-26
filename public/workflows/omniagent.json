@@ -1,0 +1,519 @@
+{
+  "id": "omniagent",
+  "nodes": [
+    {
+      "name": "Chat Trigger - Start Here",
+      "kind": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        2560,
+        2256
+      ]
+    },
+    {
+      "name": "Normalize Chat Input",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        2784,
+        2256
+      ]
+    },
+    {
+      "name": "Validate Request",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        3008,
+        2256
+      ]
+    },
+    {
+      "name": "Prepare Classification Prompt",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        3232,
+        2256
+      ]
+    },
+    {
+      "name": "Gemini - Intent Classifier",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        3456,
+        2256
+      ]
+    },
+    {
+      "name": "Parse Agent Route",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        3680,
+        2256
+      ]
+    },
+    {
+      "name": "Route to Specialist Agent",
+      "kind": "n8n-nodes-base.switch",
+      "position": [
+        3904,
+        2144
+      ]
+    },
+    {
+      "name": "Sales Agent - Build Task",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        4128,
+        1488
+      ]
+    },
+    {
+      "name": "Sales Agent - Gemini Execution",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        4352,
+        1488
+      ]
+    },
+    {
+      "name": "Sales Agent - Format Response",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4576,
+        1488
+      ]
+    },
+    {
+      "name": "Marketing Agent - Build Task",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        4128,
+        1680
+      ]
+    },
+    {
+      "name": "Marketing Agent - Gemini Execution",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        4352,
+        1680
+      ]
+    },
+    {
+      "name": "Marketing Agent - Format Response",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4576,
+        1680
+      ]
+    },
+    {
+      "name": "Research Agent - Build Task",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        4128,
+        1872
+      ]
+    },
+    {
+      "name": "Research Agent - Gemini Execution",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        4352,
+        1872
+      ]
+    },
+    {
+      "name": "Research Agent - Format Response",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4576,
+        1872
+      ]
+    },
+    {
+      "name": "Customer Support Agent - Build Task",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        4128,
+        2064
+      ]
+    },
+    {
+      "name": "Customer Support Agent - Gemini Execution",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        4352,
+        2064
+      ]
+    },
+    {
+      "name": "Customer Support Agent - Format Response",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4576,
+        2064
+      ]
+    },
+    {
+      "name": "Operations Agent - Build Task",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        4128,
+        2256
+      ]
+    },
+    {
+      "name": "Operations Agent - Gemini Execution",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        4352,
+        2256
+      ]
+    },
+    {
+      "name": "Operations Agent - Format Response",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4576,
+        2256
+      ]
+    },
+    {
+      "name": "Analytics Agent - Build Task",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        4128,
+        2448
+      ]
+    },
+    {
+      "name": "Analytics Agent - Gemini Execution",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        4352,
+        2448
+      ]
+    },
+    {
+      "name": "Analytics Agent - Format Response",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4576,
+        2448
+      ]
+    },
+    {
+      "name": "Knowledge Agent - Build Task",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        4128,
+        2640
+      ]
+    },
+    {
+      "name": "Knowledge Agent - Gemini Execution",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        4352,
+        2640
+      ]
+    },
+    {
+      "name": "Knowledge Agent - Format Response",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4576,
+        2640
+      ]
+    },
+    {
+      "name": "Communication Agent - Build Task",
+      "kind": "n8n-nodes-base.set",
+      "position": [
+        4128,
+        2832
+      ]
+    },
+    {
+      "name": "Communication Agent - Gemini Execution",
+      "kind": "n8n-nodes-base.httpRequest",
+      "position": [
+        4352,
+        2832
+      ]
+    },
+    {
+      "name": "Communication Agent - Format Response",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4576,
+        2832
+      ]
+    },
+    {
+      "name": "Fallback - General Assistant",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        4128,
+        3024
+      ]
+    },
+    {
+      "name": "Send a message",
+      "kind": "n8n-nodes-base.gmail",
+      "position": [
+        5856,
+        2160
+      ]
+    },
+    {
+      "name": "Code in JavaScript",
+      "kind": "n8n-nodes-base.code",
+      "position": [
+        5376,
+        2160
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "Chat Trigger - Start Here",
+      "to": "Normalize Chat Input",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Normalize Chat Input",
+      "to": "Validate Request",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Validate Request",
+      "to": "Prepare Classification Prompt",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Prepare Classification Prompt",
+      "to": "Gemini - Intent Classifier",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Gemini - Intent Classifier",
+      "to": "Parse Agent Route",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Parse Agent Route",
+      "to": "Route to Specialist Agent",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Sales Agent - Build Task",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Marketing Agent - Build Task",
+      "channel": "main",
+      "branch": 1
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Research Agent - Build Task",
+      "channel": "main",
+      "branch": 2
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Customer Support Agent - Build Task",
+      "channel": "main",
+      "branch": 3
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Operations Agent - Build Task",
+      "channel": "main",
+      "branch": 4
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Analytics Agent - Build Task",
+      "channel": "main",
+      "branch": 5
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Knowledge Agent - Build Task",
+      "channel": "main",
+      "branch": 6
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Communication Agent - Build Task",
+      "channel": "main",
+      "branch": 7
+    },
+    {
+      "from": "Route to Specialist Agent",
+      "to": "Fallback - General Assistant",
+      "channel": "main",
+      "branch": 8
+    },
+    {
+      "from": "Sales Agent - Build Task",
+      "to": "Sales Agent - Gemini Execution",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Sales Agent - Gemini Execution",
+      "to": "Sales Agent - Format Response",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Marketing Agent - Build Task",
+      "to": "Marketing Agent - Gemini Execution",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Marketing Agent - Gemini Execution",
+      "to": "Marketing Agent - Format Response",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Research Agent - Build Task",
+      "to": "Research Agent - Gemini Execution",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Research Agent - Gemini Execution",
+      "to": "Research Agent - Format Response",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Customer Support Agent - Build Task",
+      "to": "Customer Support Agent - Gemini Execution",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Customer Support Agent - Gemini Execution",
+      "to": "Customer Support Agent - Format Response",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Operations Agent - Build Task",
+      "to": "Operations Agent - Gemini Execution",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Operations Agent - Gemini Execution",
+      "to": "Operations Agent - Format Response",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Analytics Agent - Build Task",
+      "to": "Analytics Agent - Gemini Execution",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Analytics Agent - Gemini Execution",
+      "to": "Analytics Agent - Format Response",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Knowledge Agent - Build Task",
+      "to": "Knowledge Agent - Gemini Execution",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Knowledge Agent - Gemini Execution",
+      "to": "Knowledge Agent - Format Response",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Communication Agent - Build Task",
+      "to": "Communication Agent - Gemini Execution",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Communication Agent - Gemini Execution",
+      "to": "Communication Agent - Format Response",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Sales Agent - Format Response",
+      "to": "Code in JavaScript",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Marketing Agent - Format Response",
+      "to": "Code in JavaScript",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Research Agent - Format Response",
+      "to": "Code in JavaScript",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Customer Support Agent - Format Response",
+      "to": "Code in JavaScript",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Operations Agent - Format Response",
+      "to": "Code in JavaScript",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Analytics Agent - Format Response",
+      "to": "Code in JavaScript",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Knowledge Agent - Format Response",
+      "to": "Code in JavaScript",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Communication Agent - Format Response",
+      "to": "Code in JavaScript",
+      "channel": "main",
+      "branch": 0
+    },
+    {
+      "from": "Code in JavaScript",
+      "to": "Send a message",
+      "channel": "main",
+      "branch": 0
+    }
+  ]
+}

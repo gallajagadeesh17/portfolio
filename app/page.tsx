@@ -1,58 +1,36 @@
-"use client";
-
-import React, { useCallback, useEffect, useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
-import { About } from "@/components/sections/About";
+import { EditorialSections } from "@/components/sections/EditorialSections";
 import { Work } from "@/components/sections/Work";
-import { Skills } from "@/components/sections/Skills";
-import { Journey } from "@/components/sections/Journey";
-import { Experience } from "@/components/sections/Experience";
 import { Certifications } from "@/components/sections/Certifications";
 import { Contact } from "@/components/sections/Contact";
-import { Footer } from "@/components/layout/Footer";
 import { WelcomeSignature } from "@/components/ui/WelcomeSignature";
-import { getGSAP } from "@/lib/gsap";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { SectionMotion } from "@/components/ui/SectionMotion";
+import { WorkflowShowcase } from "@/components/sections/WorkflowShowcase";
+import { TechnicalSkills } from "@/components/sections/TechnicalSkills";
+import { FeaturedClient } from "@/components/sections/FeaturedClient";
 
 export default function Home() {
-  const [welcomeComplete, setWelcomeComplete] = useState(false);
-
-  useEffect(() => {
-    const rafId = requestAnimationFrame(() => {
-      const { ScrollTrigger } = getGSAP();
-      ScrollTrigger.refresh();
-    });
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  const handleWelcomeComplete = useCallback(() => {
-    setWelcomeComplete(true);
-    requestAnimationFrame(() => {
-      const { ScrollTrigger } = getGSAP();
-      ScrollTrigger.refresh();
-    });
-  }, []);
-
   return (
-    <main className="relative min-h-screen bg-background">
-      {!welcomeComplete && (
-        <WelcomeSignature onComplete={handleWelcomeComplete} />
-      )}
-
+    <>
+      <WelcomeSignature />
+    <main className="site-shell min-h-screen bg-page text-copy">
+      <ScrollProgress />
+      <SectionMotion />
       <Navbar />
-
-      <div className="relative">
-        <Hero ready={welcomeComplete} />
-        <About />
-        <Work />
-        <Skills />
-        <Journey />
-        <Experience />
-        <Certifications />
-        <Contact />
-      </div>
-
+      <Hero />
+      <EditorialSections variant="intro" />
+      <FeaturedClient />
+      <Work />
+      <WorkflowShowcase />
+      <TechnicalSkills />
+      <EditorialSections variant="systems" />
+      <Certifications />
+      <Contact />
       <Footer />
     </main>
+    </>
   );
 }
